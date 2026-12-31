@@ -10,8 +10,10 @@ import (
 	"github.com/alexballas/refyne/v2"
 	"github.com/alexballas/refyne/v2/container"
 	"github.com/alexballas/refyne/v2/lang"
+	"github.com/alexballas/refyne/v2/theme"
 	"github.com/alexballas/refyne/v2/widget"
 
+	"go2tv.app/go2tv/v3/devices"
 	"go2tv.app/go2tv/v3/utils"
 )
 
@@ -22,28 +24,32 @@ const (
 	dlnaConvertAudio = "Audio"
 	dlnaConvertVideo = "Video"
 
-	convertVideoHint = "Set Convert for DLNA to Video and audio in Settings → Playback to show these subtitles, or select an external text subtitle file."
+	convertVideoHint = "Set Convert for DLNA to Video and audio to show these subtitles, or select an external text subtitle file."
 )
 
-// newDLNAConversionSettings chooses what Transcode converts on DLNA devices.
-func newDLNAConversionSettings() fyne.CanvasObject {
+// newDLNAConversionPanel chooses what Transcode converts in the next DLNA cast.
+// It sits under Transcode and starts from the last choice made.
+func newDLNAConversionPanel() fyne.CanvasObject {
 	prefs := fyne.CurrentApp().Preferences()
-	note := widget.NewLabel(lang.L("The TV draws the subtitles with its own settings, so the subtitle size and style chosen here don't apply. Image subtitles (PGS, VobSub) can't be shown this way."))
+	note := widget.NewLabel(lang.L("The TV draws the subtitles with its own settings, so the subtitle size and style chosen in Settings don't apply. Image subtitles (PGS, VobSub) can't be shown this way."))
 	note.Wrapping = fyne.TextWrapWord
+	note.SizeName = theme.SizeNameCaptionText
 
 	values := []string{"", dlnaConvertAudio, dlnaConvertVideo}
 	convert := widget.NewSelect([]string{lang.L("Video and audio"), lang.L("Audio only"), lang.L("Video only")}, nil)
 	audio := widget.NewSelect([]string{lang.L("Stereo (AAC)"), lang.L("Up to 5.1 (Dolby Digital)")}, nil)
-	box := container.NewVBox(
-		newSettingsField(lang.L("Convert for DLNA"), convert),
+	panel := container.NewVBox(
+		container.NewGridWithColumns(2,
+			container.NewVBox(widget.NewLabel(lang.L("Convert for DLNA")), convert),
+			container.NewVBox(widget.NewLabel(lang.L("Converted audio")), audio),
+		),
 		note,
-		newSettingsField(lang.L("Converted Audio (DLNA)"), audio),
 	)
 	show := func(value string) {
 		note.Hidden = value != dlnaConvertAudio
-		// Wrap to the row's width before the layout asks for the height.
-		note.Resize(fyne.NewSize(box.Size().Width, note.Size().Height))
-		box.Refresh()
+		// Wrap to the panel's width before the layout asks for the height.
+		note.Resize(fyne.NewSize(panel.Size().Width, note.Size().Height))
+		panel.Refresh()
 		if value == dlnaConvertVideo {
 			audio.Disable()
 		} else {
@@ -64,7 +70,22 @@ func newDLNAConversionSettings() fyne.CanvasObject {
 	}
 	audio.OnChanged = func(string) { prefs.SetBool(dlnaSurroundPref, audio.SelectedIndex() == 1) }
 
-	return box
+	return panel
+}
+
+// refreshDLNAConversionPanel shows the panel while Transcode is on and no other
+// kind of device is selected. Cast Desktop has its own conversion. Called on
+// the UI thread.
+func (s *FyneScreen) refreshDLNAConversionPanel() {
+	if s.dlnaConversionPanel == nil {
+		return
+	}
+	dlna := s.selectedDeviceType == devices.DeviceTypeDLNA || s.selectedDeviceType == ""
+	if s.Transcode && dlna && !s.Screencast {
+		s.dlnaConversionPanel.Show()
+	} else {
+		s.dlnaConversionPanel.Hide()
+	}
 }
 
 // dlnaConversion is the user's choice for a transcode of the media at path,

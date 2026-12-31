@@ -111,6 +111,7 @@ type FyneScreen struct {
 	NextMediaCheck           *widget.Check
 	LoopSelectedCheck        *widget.Check
 	TranscodeCheckBox        *widget.Check
+	dlnaConversionPanel      fyne.CanvasObject
 	ScreencastCheckBox       *widget.Check
 	Stop                     *widget.Button
 	DeviceList               *deviceList

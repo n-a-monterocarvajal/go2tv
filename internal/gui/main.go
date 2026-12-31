@@ -427,6 +427,9 @@ func mainWindow(s *FyneScreen) fyne.CanvasObject {
 	advancedOptions := container.New(playbackModesLayout{}, transcodeToggle, screencastToggle, rtmpToggle)
 	advancedHeader := widget.NewRichText(&widget.TextSegment{Text: lang.L("Advanced Options"), Style: widget.RichTextStyle{SizeName: theme.SizeNameCaptionText}})
 
+	s.dlnaConversionPanel = newDLNAConversionPanel()
+	s.refreshDLNAConversionPanel()
+
 	s.selectedArtwork = newSelectedArtwork()
 	playbackControls := container.NewVBox(s.playbackStatus, sliderArea, actionButtons)
 	playbackRow := container.New(artworkPlaybackLayout{}, s.selectedArtwork, playbackControls)
@@ -437,7 +440,7 @@ func mainWindow(s *FyneScreen) fyne.CanvasObject {
 			widget.NewSeparator(),
 			container.NewVBox(commonHeader, commonOptions),
 			widget.NewSeparator(),
-			container.NewVBox(advancedHeader, advancedOptions),
+			container.NewVBox(advancedHeader, advancedOptions, s.dlnaConversionPanel),
 		),
 	))
 	playCard.headerAction = queueButton
@@ -505,6 +508,7 @@ func mainWindow(s *FyneScreen) fyne.CanvasObject {
 
 		s.selectedDevice = data[id]
 		s.selectedDeviceType = data[id].deviceType
+		s.refreshDLNAConversionPanel()
 
 		switch data[id].deviceType {
 		case devices.DeviceTypeDLNA:
@@ -535,9 +539,11 @@ func mainWindow(s *FyneScreen) fyne.CanvasObject {
 	transcode.OnChanged = func(b bool) {
 		s.Transcode = b
 		s.audioTranscodeToggled(b)
+		s.refreshDLNAConversionPanel()
 	}
 
 	screencast.OnChanged = func(b bool) {
+		defer s.refreshDLNAConversionPanel()
 		if b {
 			if err := s.validateFFmpeg(); err != nil {
 				check(s, errors.New(lang.L("ffmpeg is required for screencast")))
@@ -709,6 +715,7 @@ func mainWindow(s *FyneScreen) fyne.CanvasObject {
 func (s *FyneScreen) clearDeviceSelection() {
 	s.selectedDevice = devType{}
 	s.selectedDeviceType = ""
+	s.refreshDLNAConversionPanel()
 	s.controlURL, s.eventURL, s.renderingControlURL, s.connectionManagerURL, s.pinnedIP = "", "", "", "", ""
 	s.DeviceList.UnselectAll()
 }

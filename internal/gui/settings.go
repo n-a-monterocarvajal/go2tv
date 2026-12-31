@@ -353,7 +353,6 @@ func settingsWindow(s *FyneScreen) fyne.CanvasObject {
 			container.NewHBox(clearPlaybackHistoryButton),
 		),
 		newSettingsField(lang.L("DLNA Gapless Playback"), gaplessdropdown),
-		newDLNAConversionSettings(),
 		sameTypeAutoNextCheck,
 		newSettingsField(lang.L("Image Auto-Skip Timeout"), imageAutoSkipControls),
 	)
