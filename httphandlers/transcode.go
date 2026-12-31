@@ -105,6 +105,7 @@ func serveVideoTranscode(w http.ResponseWriter, r *http.Request, input any, opts
 	supersedes := chromecast && (opts == nil || opts.RawInput == nil)
 	finish := server.beginTranscode(r, supersedes)
 	writer := &videoHTTPWriter{ResponseWriter: w}
+	defer logVideoStreamEnd(r, opts, writer)()
 	serve := utils.ServeDLNATranscodedStream
 	if chromecast {
 		serve = utils.ServeChromecastTranscodedStream
