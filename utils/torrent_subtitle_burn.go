@@ -101,7 +101,8 @@ func prepareSubtitleBurn(ctx context.Context, opts *TranscodeOptions) (*subtitle
 		if ffmpegFilterAvailable(opts.FFmpegPath, "subtitles") {
 			// Read local Matroska captions in windows too: libass's container
 			// filter scans the entire movie before producing the first frame.
-			if selected.PlainText {
+			// Scaling ASS/SSA rewrites its styles, which only the windows allow.
+			if selected.PlainText || opts.SubtitleLook.scale() != 1 {
 				if source := localTextBurnSource(selected); source != nil {
 					windowed, err := prepareWindowedSubtitleBurn(ctx, opts, source, selected.Track)
 					if err == nil && windowed.overlay != "" {
@@ -114,7 +115,7 @@ func prepareSubtitleBurn(ctx context.Context, opts *TranscodeOptions) (*subtitle
 			}
 			burn.filter = fmt.Sprintf("subtitles='%s':si=%d", escapeFFmpegPath(selected.Path), selected.Track)
 			if selected.PlainText {
-				burn.filter += subtitleBurnStyle(opts.SubtitleSize)
+				burn.filter += subtitleBurnStyle(opts.SubtitleSize, opts.SubtitleLook)
 			}
 			burn.filterOrigin = selected.StartTime
 		}
@@ -148,7 +149,21 @@ func prepareSubtitleBurn(ctx context.Context, opts *TranscodeOptions) (*subtitle
 		if err != nil {
 			return burn, fmt.Errorf("prepare subtitles: %w", err)
 		}
-		burn.filter = subtitleBurnFilter(subsPath, opts.SubtitleSize, fontsDir)
+		if styledSubtitlePath(subsPath) {
+			scaled, err := scaleASSFile(subsPath, opts.SubtitleLook.scale())
+			if err != nil {
+				return burn, fmt.Errorf("prepare subtitles: %w", err)
+			}
+			if scaled != subsPath {
+				cleanup := burn.cleanup
+				burn.cleanup = func() {
+					cleanup()
+					_ = os.Remove(scaled)
+				}
+				subsPath = scaled
+			}
+		}
+		burn.filter = subtitleBurnFilter(subsPath, opts.SubtitleSize, opts.SubtitleLook, fontsDir)
 		burn.external = true
 		return burn, nil
 	}
@@ -351,6 +366,7 @@ func (b *subtitleBurn) outputArgs() []string {
 
 func renderTorrentCaptions(ctx context.Context, w io.Writer, opts *TranscodeOptions, origin float64, fontsDir string, parser *mkvsubs.Parser) error {
 	metadata := parser.BurnMetadata()
+	metadata.Header = scaleASSStyles(metadata.Header, opts.SubtitleLook.scale())
 	ext := ".srt"
 	width, height := subtitleCanvasSize(metadata.Width, metadata.Height)
 	if metadata.Styled() {
@@ -367,7 +383,7 @@ func renderTorrentCaptions(ctx context.Context, w io.Writer, opts *TranscodeOpti
 	}
 	defer os.Remove(path)
 	// Parser validates UTF-8. Keep the same styling as external burn-in.
-	filter := fmt.Sprintf("subtitles='%s':fontsdir='%s'%s:alpha=1", escapeFFmpegPath(path), escapeFFmpegPath(fontsDir), subtitleBurnStyle(opts.SubtitleSize))
+	filter := fmt.Sprintf("subtitles='%s':fontsdir='%s'%s:alpha=1", escapeFFmpegPath(path), escapeFFmpegPath(fontsDir), subtitleBurnStyle(opts.SubtitleSize, opts.SubtitleLook))
 	if metadata.Styled() {
 		filter = fmt.Sprintf("subtitles='%s':fontsdir='%s':alpha=1", escapeFFmpegPath(path), escapeFFmpegPath(fontsDir))
 	}

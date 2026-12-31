@@ -723,6 +723,7 @@ func playMobileAction(screen *FyneScreen, restart *playbackTarget, seek *castSee
 		FFmpegPath:                  screen.ffmpegPath,
 		FFmpegSeek:                  ffmpegSeek,
 		FFmpegSubsPath:              ffmpegSubsPath,
+		SubtitleLook:                currentSubtitleLook(),
 		TorrentSource:               mobileTorrentSubtitleSource(screen),
 		FFmpegAudioTrack:            audioTrack,
 	}
@@ -917,6 +918,7 @@ func mobileTranscodeOptions(screen *FyneScreen) (*utils.TranscodeOptions, error)
 		FFmpegPath:   screen.ffmpegPath,
 		SubsPath:     subsPath,
 		SubtitleSize: utils.SubtitleSizeMedium,
+		SubtitleLook: currentSubtitleLook(),
 		LogOutput:    screen.Debug,
 		AudioTrack:   screen.castAudio(),
 	}

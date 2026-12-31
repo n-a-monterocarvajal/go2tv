@@ -29,9 +29,11 @@ import (
 //	             Enables seek support during transcoded playback.
 //
 //	SubtitleSize: Font size for burned-in plain text subtitles.
-//	              ASS/SSA uses the script's original styles and sizes.
+//	              ASS/SSA uses the script's styles, scaled only by SubtitleLook.
 //	              Use SubtitleSizeSmall (20), SubtitleSizeMedium (24),
 //	              or SubtitleSizeLarge (30).
+//
+//	SubtitleLook: User's size and style adjustments on top of SubtitleSize.
 //
 //	LogOutput: io.Writer for debug logging (same pattern as TVPayload).
 //	           Pass screen.Debug to enable export from settings menu.
@@ -44,6 +46,7 @@ type TranscodeOptions struct {
 	SubsPath     string
 	SeekSeconds  int
 	SubtitleSize SubtitleSize
+	SubtitleLook SubtitleLook
 	// SubtitleFontsDir retains adjacent ASS/SSA fonts when a subtitle source
 	// is copied into a temporary file. Defaults to the subtitle's directory.
 	SubtitleFontsDir string

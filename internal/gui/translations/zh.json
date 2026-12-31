@@ -453,5 +453,18 @@
     "The file could not be found.": "找不到该文件。",
     "Permission denied while opening the file.": "打开文件时权限被拒绝。",
     "Something went wrong. The diagnostics report has the details.": "出现问题。诊断报告中包含详细信息。",
-    "Go2TV is not allowed to record the screen. Allow it in System Settings → Privacy & Security → Screen & System Audio Recording, then restart Go2TV.": "Go2TV 没有录制屏幕的权限。请在“系统设置”→“隐私与安全性”→“录屏与系统录音”中允许，然后重新启动 Go2TV。"
+    "Go2TV is not allowed to record the screen. Allow it in System Settings → Privacy & Security → Screen & System Audio Recording, then restart Go2TV.": "Go2TV 没有录制屏幕的权限。请在“系统设置”→“隐私与安全性”→“录屏与系统录音”中允许，然后重新启动 Go2TV。",
+    "Burned-in Subtitles": "烧录字幕",
+    "Applies only to subtitles Go2TV burns into the video. Otherwise the TV draws them with its own settings.": "仅适用于 Go2TV 烧录到视频中的字幕。其他情况下，由电视按其自身设置显示字幕。",
+    "Position": "位置",
+    "Color": "颜色",
+    "Edge Style": "边缘样式",
+    "Bottom": "底部",
+    "Raised": "稍高",
+    "High": "高",
+    "White": "白色",
+    "Yellow": "黄色",
+    "Drop shadow": "阴影",
+    "Uniform outline": "均匀描边",
+    "Dark box": "深色底框"
 }

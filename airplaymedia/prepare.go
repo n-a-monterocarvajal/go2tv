@@ -102,6 +102,7 @@ type Request struct {
 	// ForceSDR transcodes HDR video tone-mapped to SDR (Prepared.Retry).
 	ForceSDR     bool
 	SubtitleSize utils.SubtitleSize
+	SubtitleLook utils.SubtitleLook
 	// AudioTrack is the one-based audio track override, 0 = default.
 	AudioTrack  int
 	SeekSeconds int
@@ -345,6 +346,7 @@ func Prepare(ctx context.Context, req Request) (*Prepared, error) {
 	b.opts = &utils.TranscodeOptions{
 		FFmpegPath:   b.ffmpeg,
 		SubtitleSize: req.SubtitleSize,
+		SubtitleLook: req.SubtitleLook,
 		LogOutput:    req.LogOutput,
 	}
 	err := ctx.Err()

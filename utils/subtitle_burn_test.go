@@ -142,7 +142,7 @@ func TestLocalTextBurnPreservesAttachedFonts(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			filter := fmt.Sprintf("setpts=PTS+2/TB,subtitles='%s':si=0%s:alpha=1", escapeFFmpegPath(media), subtitleBurnStyle(opts.SubtitleSize))
+			filter := fmt.Sprintf("setpts=PTS+2/TB,subtitles='%s':si=0%s:alpha=1", escapeFFmpegPath(media), subtitleBurnStyle(opts.SubtitleSize, opts.SubtitleLook))
 			reference := exec.CommandContext(ctx, ffmpeg, "-v", "error", "-f", "lavfi", "-i", "color=c=black@0:size=320x180:rate=25:duration=1,format=rgba", "-vf", filter,
 				"-frames:v", "1", "-c:v", "png", "-threads", "1", "-f", "image2pipe", "pipe:1")
 			setSysProcAttr(reference)
@@ -454,7 +454,7 @@ func TestBurnedCaptionCharsetsWithFFmpeg(t *testing.T) {
 			}
 			reference := fmt.Sprintf("subtitles='%s'", escapeFFmpegPath(write("utf-8", cmp.Or(tc.want, tc.text), encoding.Nop.NewEncoder().Bytes)))
 			if tc.extension == ".srt" {
-				reference += subtitleBurnStyle(SubtitleSizeMedium)
+				reference += subtitleBurnStyle(SubtitleSizeMedium, SubtitleLook{})
 			}
 			want := render(reference)
 			if slices.Max(want) < 150 {

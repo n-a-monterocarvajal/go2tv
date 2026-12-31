@@ -453,5 +453,18 @@
     "The file could not be found.": "The file could not be found.",
     "Permission denied while opening the file.": "Permission denied while opening the file.",
     "Something went wrong. The diagnostics report has the details.": "Something went wrong. The diagnostics report has the details.",
-    "Go2TV is not allowed to record the screen. Allow it in System Settings → Privacy & Security → Screen & System Audio Recording, then restart Go2TV.": "Go2TV is not allowed to record the screen. Allow it in System Settings → Privacy & Security → Screen & System Audio Recording, then restart Go2TV."
+    "Go2TV is not allowed to record the screen. Allow it in System Settings → Privacy & Security → Screen & System Audio Recording, then restart Go2TV.": "Go2TV is not allowed to record the screen. Allow it in System Settings → Privacy & Security → Screen & System Audio Recording, then restart Go2TV.",
+    "Burned-in Subtitles": "Burned-in Subtitles",
+    "Applies only to subtitles Go2TV burns into the video. Otherwise the TV draws them with its own settings.": "Applies only to subtitles Go2TV burns into the video. Otherwise the TV draws them with its own settings.",
+    "Position": "Position",
+    "Color": "Color",
+    "Edge Style": "Edge Style",
+    "Bottom": "Bottom",
+    "Raised": "Raised",
+    "High": "High",
+    "White": "White",
+    "Yellow": "Yellow",
+    "Drop shadow": "Drop shadow",
+    "Uniform outline": "Uniform outline",
+    "Dark box": "Dark box"
 }

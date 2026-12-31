@@ -358,6 +358,14 @@ func settingsWindow(s *FyneScreen) fyne.CanvasObject {
 		newSettingsField(lang.L("Image Auto-Skip Timeout"), imageAutoSkipControls),
 	)
 
+	subtitleSettings := container.NewVBox(
+		newBurnedSubtitleNote(),
+		newSettingsField(lang.L("Size"), newSubtitleScaleSelect()),
+		newSettingsField(lang.L("Position"), newSubtitlePositionSelect()),
+		newSettingsField(lang.L("Color"), newSubtitleColorSelect()),
+		newSettingsField(lang.L("Edge Style"), newSubtitleEdgeSelect()),
+	)
+
 	rtmpSettings := container.NewVBox(
 		newSettingsField(lang.L("RTMP Port"), rtmpPortEntry),
 		newSettingsField(lang.L("RTMP Stream Key"), rtmpKeyContainer),
@@ -388,6 +396,8 @@ func settingsWindow(s *FyneScreen) fyne.CanvasObject {
 		newSettingsSection(lang.L("General"), generalSettings),
 		widget.NewSeparator(),
 		newSettingsSection(lang.L("Playback"), playbackSettings),
+		widget.NewSeparator(),
+		newSettingsSection(lang.L("Burned-in Subtitles"), subtitleSettings),
 		widget.NewSeparator(),
 		newSettingsSection(lang.L("Connections"), connectionSettings),
 		widget.NewSeparator(),

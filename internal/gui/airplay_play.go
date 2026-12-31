@@ -135,6 +135,7 @@ func airplayBaseRequest(screen *FyneScreen, in airplayPlayInput) airplaymedia.Re
 		ForceTranscode:   in.Transcode,
 		ForceSDR:         in.SDR,
 		SubtitleSize:     utils.SubtitleSizeMedium,
+		SubtitleLook:     currentSubtitleLook(),
 		AudioTrack:       in.AudioTrack,
 		SeekSeconds:      max(int(in.Start/time.Second), 0),
 		FFmpegPath:       screen.ffmpegPath,
