@@ -19,7 +19,7 @@ const (
 	subtitleScalePref    = "BurnedSubtitleScale"
 	subtitlePositionPref = "BurnedSubtitlePosition"
 	subtitleColorPref    = "BurnedSubtitleColor"
-	subtitleEffectPref   = "BurnedSubtitleEffect"
+	subtitleEdgePref     = "BurnedSubtitleEdge"
 )
 
 var subtitleScales = []int{50, 60, 70, 80, 90, 100, 115, 130, 150, 175, 200}
@@ -31,8 +31,15 @@ func currentSubtitleLook() utils.SubtitleLook {
 		Scale:    prefs.IntWithFallback(subtitleScalePref, 100),
 		Position: utils.SubtitlePosition(prefs.Int(subtitlePositionPref)),
 		Color:    utils.SubtitleColor(prefs.Int(subtitleColorPref)),
-		Effect:   utils.SubtitleEffect(prefs.Int(subtitleEffectPref)),
+		Edge:     utils.SubtitleEdge(prefs.Int(subtitleEdgePref)),
 	}
+}
+
+// newBurnedSubtitleNote tells when the look below has no effect.
+func newBurnedSubtitleNote() *widget.Label {
+	note := widget.NewLabel(lang.L("Applies only to subtitles Go2TV burns into the video. Otherwise the TV draws them with its own settings."))
+	note.Wrapping = fyne.TextWrapWord
+	return note
 }
 
 func newSubtitleScaleSelect() *widget.Select {
@@ -57,11 +64,11 @@ func newSubtitleColorSelect() *widget.Select {
 		subtitleColorPref, int(currentSubtitleLook().Color))
 }
 
-func newSubtitleEffectSelect() *widget.Select {
+func newSubtitleEdgeSelect() *widget.Select {
 	return newSubtitlePrefSelect(
 		[]string{lang.L("None"), lang.L("Drop shadow"), lang.L("Uniform outline"), lang.L("Dark box")},
-		[]int{int(utils.SubtitleEffectNone), int(utils.SubtitleEffectShadow), int(utils.SubtitleEffectOutline), int(utils.SubtitleEffectBox)},
-		subtitleEffectPref, int(currentSubtitleLook().Effect))
+		[]int{int(utils.SubtitleEdgeNone), int(utils.SubtitleEdgeShadow), int(utils.SubtitleEdgeOutline), int(utils.SubtitleEdgeBox)},
+		subtitleEdgePref, int(currentSubtitleLook().Edge))
 }
 
 func newSubtitlePrefSelect(options []string, values []int, pref string, current int) *widget.Select {

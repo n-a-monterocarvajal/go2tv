@@ -348,10 +348,6 @@ func settingsWindow(s *FyneScreen) fyne.CanvasObject {
 
 	playbackSettings := container.NewVBox(
 		newChromecastSubtitleSettings(s),
-		newSettingsField(lang.L("Burned Subtitle Size"), newSubtitleScaleSelect()),
-		newSettingsField(lang.L("Burned Subtitle Position"), newSubtitlePositionSelect()),
-		newSettingsField(lang.L("Burned Subtitle Color"), newSubtitleColorSelect()),
-		newSettingsField(lang.L("Burned Subtitle Effect"), newSubtitleEffectSelect()),
 		newSettingsRow(
 			rememberPlaybackPositionCheck,
 			container.NewHBox(clearPlaybackHistoryButton),
@@ -359,6 +355,14 @@ func settingsWindow(s *FyneScreen) fyne.CanvasObject {
 		newSettingsField(lang.L("DLNA Gapless Playback"), gaplessdropdown),
 		sameTypeAutoNextCheck,
 		newSettingsField(lang.L("Image Auto-Skip Timeout"), imageAutoSkipControls),
+	)
+
+	subtitleSettings := container.NewVBox(
+		newBurnedSubtitleNote(),
+		newSettingsField(lang.L("Size"), newSubtitleScaleSelect()),
+		newSettingsField(lang.L("Position"), newSubtitlePositionSelect()),
+		newSettingsField(lang.L("Color"), newSubtitleColorSelect()),
+		newSettingsField(lang.L("Edge Style"), newSubtitleEdgeSelect()),
 	)
 
 	rtmpSettings := container.NewVBox(
@@ -391,6 +395,8 @@ func settingsWindow(s *FyneScreen) fyne.CanvasObject {
 		newSettingsSection(lang.L("General"), generalSettings),
 		widget.NewSeparator(),
 		newSettingsSection(lang.L("Playback"), playbackSettings),
+		widget.NewSeparator(),
+		newSettingsSection(lang.L("Burned-in Subtitles"), subtitleSettings),
 		widget.NewSeparator(),
 		newSettingsSection(lang.L("Connections"), connectionSettings),
 		widget.NewSeparator(),

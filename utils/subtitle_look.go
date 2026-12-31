@@ -9,14 +9,14 @@ import (
 	"strings"
 )
 
-// SubtitleEffect separates burned-in plain text from the picture.
-type SubtitleEffect int
+// SubtitleEdge separates burned-in plain text from the picture.
+type SubtitleEdge int
 
 const (
-	SubtitleEffectOutline SubtitleEffect = iota
-	SubtitleEffectShadow                 // drop shadow with a thin outline
-	SubtitleEffectBox                    // translucent dark box
-	SubtitleEffectNone
+	SubtitleEdgeOutline SubtitleEdge = iota
+	SubtitleEdgeShadow               // drop shadow with a thin outline
+	SubtitleEdgeBox                  // translucent dark box
+	SubtitleEdgeNone
 )
 
 // SubtitleColor is the text color of burned-in plain text subtitles.
@@ -47,7 +47,7 @@ type SubtitleLook struct {
 	// the styles of ASS/SSA scripts, but not to bitmap subtitles.
 	Scale int
 	// The rest applies to plain text only: ASS/SSA scripts bring their own.
-	Effect   SubtitleEffect
+	Edge     SubtitleEdge
 	Color    SubtitleColor
 	Position SubtitlePosition
 }

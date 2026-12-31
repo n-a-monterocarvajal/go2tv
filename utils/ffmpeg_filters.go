@@ -40,13 +40,13 @@ func subtitleBurnStyle(size SubtitleSize, look SubtitleLook) string {
 	}
 
 	style := "Outline=1"
-	switch look.Effect {
-	case SubtitleEffectShadow:
+	switch look.Edge {
+	case SubtitleEdgeShadow:
 		style = "Outline=0.5,Shadow=1.5,BackColour=&H40000000"
-	case SubtitleEffectBox:
+	case SubtitleEdgeBox:
 		// libass draws one box behind all lines, padded by Shadow.
 		style = "BorderStyle=4,Outline=0,Shadow=4,BackColour=&H60000000"
-	case SubtitleEffectNone:
+	case SubtitleEdgeNone:
 		style = "Outline=0"
 	}
 	if look.Color == SubtitleColorYellow {

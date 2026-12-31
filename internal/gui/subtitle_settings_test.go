@@ -106,14 +106,14 @@ func TestBurnedSubtitleLookPersists(t *testing.T) {
 	newSubtitleScaleSelect().SetSelected("70%")
 	newSubtitlePositionSelect().SetSelectedIndex(1)
 	newSubtitleColorSelect().SetSelectedIndex(1)
-	newSubtitleEffectSelect().SetSelectedIndex(1)
-	want := utils.SubtitleLook{Scale: 70, Position: utils.SubtitlePositionRaised, Color: utils.SubtitleColorYellow, Effect: utils.SubtitleEffectShadow}
+	newSubtitleEdgeSelect().SetSelectedIndex(1)
+	want := utils.SubtitleLook{Scale: 70, Position: utils.SubtitlePositionRaised, Color: utils.SubtitleColorYellow, Edge: utils.SubtitleEdgeShadow}
 	screen := &FyneScreen{}
 	if got := desktopChromecastTranscodeOptions(screen, 0).SubtitleLook; got != want {
 		t.Fatalf("cast look = %+v, want %+v", got, want)
 	}
 	if newSubtitleScaleSelect().Selected != "70%" || newSubtitlePositionSelect().SelectedIndex() != 1 ||
-		newSubtitleColorSelect().SelectedIndex() != 1 || newSubtitleEffectSelect().SelectedIndex() != 1 {
+		newSubtitleColorSelect().SelectedIndex() != 1 || newSubtitleEdgeSelect().SelectedIndex() != 1 {
 		t.Fatal("settings do not show the saved look")
 	}
 }

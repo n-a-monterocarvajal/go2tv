@@ -96,15 +96,15 @@ func TestBurnedSubtitlePositionAndColorWithFFmpeg(t *testing.T) {
 		}
 		return bottom, blue < red*7/10
 	}
-	for _, effect := range []SubtitleEffect{SubtitleEffectOutline, SubtitleEffectShadow, SubtitleEffectBox, SubtitleEffectNone} {
-		low, yellow := render(SubtitleLook{Effect: effect})
+	for _, edge := range []SubtitleEdge{SubtitleEdgeOutline, SubtitleEdgeShadow, SubtitleEdgeBox, SubtitleEdgeNone} {
+		low, yellow := render(SubtitleLook{Edge: edge})
 		if low == 0 || yellow {
-			t.Fatalf("effect %d: row %d, yellow %v; want white text", effect, low, yellow)
+			t.Fatalf("edge %d: row %d, yellow %v; want white text", edge, low, yellow)
 		}
-		raised, yellow := render(SubtitleLook{Effect: effect, Position: SubtitlePositionRaised, Color: SubtitleColorYellow})
-		high, _ := render(SubtitleLook{Effect: effect, Position: SubtitlePositionHigh})
+		raised, yellow := render(SubtitleLook{Edge: edge, Position: SubtitlePositionRaised, Color: SubtitleColorYellow})
+		high, _ := render(SubtitleLook{Edge: edge, Position: SubtitlePositionHigh})
 		if !yellow || raised >= low || high >= raised {
-			t.Fatalf("effect %d: yellow %v, bottom rows %d, %d, %d; want each higher", effect, yellow, low, raised, high)
+			t.Fatalf("edge %d: yellow %v, bottom rows %d, %d, %d; want each higher", edge, yellow, low, raised, high)
 		}
 	}
 }

@@ -80,20 +80,25 @@ func mobileSettingsWindow(s *FyneScreen) (fyne.CanvasObject, func()) {
 	)
 	playbackSettings := container.NewVBox(
 		newChromecastSubtitleSettings(s),
-		widget.NewForm(
-			widget.NewFormItem(lang.L("Burned Subtitle Size"), newSubtitleScaleSelect()),
-			widget.NewFormItem(lang.L("Burned Subtitle Position"), newSubtitlePositionSelect()),
-			widget.NewFormItem(lang.L("Burned Subtitle Color"), newSubtitleColorSelect()),
-			widget.NewFormItem(lang.L("Burned Subtitle Effect"), newSubtitleEffectSelect()),
-		),
 		rememberPlayback,
 		container.NewHBox(clearPlaybackHistory),
+	)
+	subtitleSettings := container.NewVBox(
+		newBurnedSubtitleNote(),
+		widget.NewForm(
+			widget.NewFormItem(lang.L("Size"), newSubtitleScaleSelect()),
+			widget.NewFormItem(lang.L("Position"), newSubtitlePositionSelect()),
+			widget.NewFormItem(lang.L("Color"), newSubtitleColorSelect()),
+			widget.NewFormItem(lang.L("Edge Style"), newSubtitleEdgeSelect()),
+		),
 	)
 	airplayPairings, refreshAirPlayPairings := newMobileAirPlayPairings(s)
 	settings := []fyne.CanvasObject{
 		newMobileSettingsSection(lang.L("General"), generalSettings),
 		widget.NewSeparator(),
 		newMobileSettingsSection(lang.L("Playback"), playbackSettings),
+		widget.NewSeparator(),
+		newMobileSettingsSection(lang.L("Burned-in Subtitles"), subtitleSettings),
 		widget.NewSeparator(),
 		newMobileSettingsSection(lang.L("AirPlay Pairings"), airplayPairings),
 	}
