@@ -72,7 +72,11 @@ func prepareDesktopSubtitles(screen *FyneScreen, mediaPath string, burn, automat
 	if len(tracks) == 0 {
 		return nil
 	}
-	path, original, err := prepareEmbeddedSubtitles(ctx, screen.ffmpegPath, mediaPath, tracks, burn, automatic)
+	path, original, err := screen.extractedSubtitle.path(mediaPath, tracks), (*utils.EmbeddedSubtitle)(nil), error(nil)
+	reused := !burn && path != ""
+	if !reused {
+		path, original, err = prepareEmbeddedSubtitles(ctx, screen.ffmpegPath, mediaPath, tracks, burn, automatic)
+	}
 	fyne.Do(func() { screen.PlayPause.SetText(lang.L("Play") + "   ") })
 	if err != nil {
 		if errors.Is(err, utils.ErrBitmapSubtitles) {
@@ -81,13 +85,32 @@ func prepareDesktopSubtitles(screen *FyneScreen, mediaPath string, burn, automat
 		return err
 	}
 	fyne.DoAndWait(func() {
-		if path != "" {
+		if path != "" && !reused {
 			screen.tempFiles = append(screen.tempFiles, path)
+			screen.extractedSubtitle = extractedSubtitle{mediaPath, tracks, path}
 		}
 		screen.subsfile = path
 		screen.embeddedSubtitle = original
 	})
 	return nil
+}
+
+// extractedSubtitle is the last extraction. Extracting reads the whole media,
+// and a transcoded cast starts over on every seek.
+type extractedSubtitle struct {
+	media  string
+	tracks []int
+	file   string
+}
+
+func (e extractedSubtitle) path(media string, tracks []int) string {
+	if e.media != media || !slices.Equal(e.tracks, tracks) {
+		return ""
+	}
+	if _, err := os.Stat(e.file); err != nil {
+		return ""
+	}
+	return e.file
 }
 
 // prepareAirPlaySubtitles picks the subtitle of an AirPlay cast. A selected

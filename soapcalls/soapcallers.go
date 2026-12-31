@@ -54,6 +54,7 @@ type TVPayload struct {
 	TorrentSource               mediasource.Source
 	// FFmpegAudioTrack mirrors utils.TranscodeOptions.AudioTrack.
 	FFmpegAudioTrack     int
+	Conversion           utils.Conversion
 	EventURL             string
 	ControlURL           string
 	MediaURL             string
@@ -1282,7 +1283,7 @@ func (p *TVPayload) GetProtocolInfoContext(ctx context.Context) error {
 
 	p.Log().Debug(string(resBytes), "Method", "GetProtocolInfo", "Action", "Response", "Status Code", strconv.Itoa(res.StatusCode), "Headers", json.RawMessage(headerBytesRes))
 
-	wireMediaType := utils.DLNAResourceMediaType(p.MediaType, p.Transcode)
+	wireMediaType := p.WireMediaType()
 	if err := parseProtocolInfo(resBytes, wireMediaType); err != nil {
 		p.Log().Error("Media compatibility check failed", "Method", "GetProtocolInfo",
 			"MediaType", p.MediaType, "WireMediaType", wireMediaType,

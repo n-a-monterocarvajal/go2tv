@@ -410,6 +410,18 @@ go2tv -server \
 
 > LAN mode uses HTTP without TLS. Use it only on trusted networks.
 
+### DLNA conversion
+
+With **Transcode** on, the desktop app converts video and audio for DLNA devices.
+**Settings → Playback → Convert for DLNA** limits that to the audio, for TVs that
+play the video but not its DTS or TrueHD sound, or to the video. **Converted Audio
+(DLNA)** switches from stereo AAC to Dolby Digital, up to 5.1.
+
+With **Audio only** the TV draws the subtitles: Go2TV sends text subtitles as an SRT
+file, or inside the video for MKV/WebM torrents, and cannot show image subtitles. Seeking
+starts at the keyframe before the chosen position. Video that MPEG-TS cannot carry (such
+as AV1 or VP9) is converted anyway.
+
 ### Subtitles
 
 Desktop GUI **Automatic** subtitles prefer a matching sidecar: a subtitle file

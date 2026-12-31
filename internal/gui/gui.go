@@ -84,6 +84,7 @@ type FyneScreen struct {
 	playbackStatus           *playbackStatusLabel
 	deviceSummary            *widget.Label
 	tempFiles                []string
+	extractedSubtitle        extractedSubtitle
 	SelectInternalSubs       *widget.Select
 	CurrentPos               binding.String
 	EndPos                   binding.String

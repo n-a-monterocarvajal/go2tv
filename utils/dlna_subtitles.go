@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -37,6 +38,17 @@ func SubtitlesReaderToSRT(ctx context.Context, source io.Reader, extension, ffmp
 	default:
 		return nil, fmt.Errorf("unsupported subtitle format: %s", extension)
 	}
+}
+
+// ShiftSRT moves captions earlier by seconds, for a stream that starts there.
+// It drops the ones that end before; ok is false when none remain.
+func ShiftSRT(ctx context.Context, srt []byte, seconds float64) (shifted []byte, ok bool) {
+	vtt, err := ConvertSRTReaderToWebVTT(bytes.NewReader(srt))
+	if err != nil {
+		return nil, false
+	}
+	shifted, err = webVTTToSRT(ctx, string(shiftWebVTT(vtt, int64(seconds*1000))))
+	return shifted, err == nil
 }
 
 func webVTTToSRT(ctx context.Context, input string) ([]byte, error) {
