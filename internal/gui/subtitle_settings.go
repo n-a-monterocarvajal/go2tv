@@ -16,8 +16,10 @@ const chromecastBurnSubtitlesPref = "BurnChromecastSubtitles"
 
 // The look of subtitles burned while transcoding, on every protocol.
 const (
-	subtitleScalePref = "BurnedSubtitleScale"
-	subtitleStylePref = "BurnedSubtitleStyle"
+	subtitleScalePref    = "BurnedSubtitleScale"
+	subtitlePositionPref = "BurnedSubtitlePosition"
+	subtitleColorPref    = "BurnedSubtitleColor"
+	subtitleEffectPref   = "BurnedSubtitleEffect"
 )
 
 var subtitleScales = []int{50, 60, 70, 80, 90, 100, 115, 130, 150, 175, 200}
@@ -26,8 +28,10 @@ var subtitleScales = []int{50, 60, 70, 80, 90, 100, 115, 130, 150, 175, 200}
 func currentSubtitleLook() utils.SubtitleLook {
 	prefs := fyne.CurrentApp().Preferences()
 	return utils.SubtitleLook{
-		Scale: prefs.IntWithFallback(subtitleScalePref, 100),
-		Style: utils.SubtitleStyle(prefs.IntWithFallback(subtitleStylePref, int(utils.SubtitleStyleOutline))),
+		Scale:    prefs.IntWithFallback(subtitleScalePref, 100),
+		Position: utils.SubtitlePosition(prefs.Int(subtitlePositionPref)),
+		Color:    utils.SubtitleColor(prefs.Int(subtitleColorPref)),
+		Effect:   utils.SubtitleEffect(prefs.Int(subtitleEffectPref)),
 	}
 }
 
@@ -39,10 +43,25 @@ func newSubtitleScaleSelect() *widget.Select {
 	return newSubtitlePrefSelect(options, subtitleScales, subtitleScalePref, currentSubtitleLook().Scale)
 }
 
-func newSubtitleStyleSelect() *widget.Select {
-	options := []string{lang.L("White with outline"), lang.L("White on dark box"), lang.L("Yellow with outline")}
-	styles := []int{int(utils.SubtitleStyleOutline), int(utils.SubtitleStyleBox), int(utils.SubtitleStyleYellow)}
-	return newSubtitlePrefSelect(options, styles, subtitleStylePref, int(currentSubtitleLook().Style))
+func newSubtitlePositionSelect() *widget.Select {
+	return newSubtitlePrefSelect(
+		[]string{lang.L("Bottom"), lang.L("Raised"), lang.L("High")},
+		[]int{int(utils.SubtitlePositionBottom), int(utils.SubtitlePositionRaised), int(utils.SubtitlePositionHigh)},
+		subtitlePositionPref, int(currentSubtitleLook().Position))
+}
+
+func newSubtitleColorSelect() *widget.Select {
+	return newSubtitlePrefSelect(
+		[]string{lang.L("White"), lang.L("Yellow")},
+		[]int{int(utils.SubtitleColorWhite), int(utils.SubtitleColorYellow)},
+		subtitleColorPref, int(currentSubtitleLook().Color))
+}
+
+func newSubtitleEffectSelect() *widget.Select {
+	return newSubtitlePrefSelect(
+		[]string{lang.L("None"), lang.L("Drop shadow"), lang.L("Uniform outline"), lang.L("Dark box")},
+		[]int{int(utils.SubtitleEffectNone), int(utils.SubtitleEffectShadow), int(utils.SubtitleEffectOutline), int(utils.SubtitleEffectBox)},
+		subtitleEffectPref, int(currentSubtitleLook().Effect))
 }
 
 func newSubtitlePrefSelect(options []string, values []int, pref string, current int) *widget.Select {

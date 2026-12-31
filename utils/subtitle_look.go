@@ -9,13 +9,31 @@ import (
 	"strings"
 )
 
-// SubtitleStyle is the appearance of burned-in plain text subtitles.
-type SubtitleStyle int
+// SubtitleEffect separates burned-in plain text from the picture.
+type SubtitleEffect int
 
 const (
-	SubtitleStyleOutline SubtitleStyle = iota // white, black outline
-	SubtitleStyleBox                          // white on a translucent dark box
-	SubtitleStyleYellow                       // yellow, black outline
+	SubtitleEffectOutline SubtitleEffect = iota
+	SubtitleEffectShadow                 // drop shadow with a thin outline
+	SubtitleEffectBox                    // translucent dark box
+	SubtitleEffectNone
+)
+
+// SubtitleColor is the text color of burned-in plain text subtitles.
+type SubtitleColor int
+
+const (
+	SubtitleColorWhite SubtitleColor = iota
+	SubtitleColorYellow
+)
+
+// SubtitlePosition is the distance of burned-in plain text from the bottom.
+type SubtitlePosition int
+
+const (
+	SubtitlePositionBottom SubtitlePosition = iota
+	SubtitlePositionRaised
+	SubtitlePositionHigh
 )
 
 const (
@@ -28,8 +46,10 @@ type SubtitleLook struct {
 	// Scale is a percentage of the normal size; 0 means 100. It also applies to
 	// the styles of ASS/SSA scripts, but not to bitmap subtitles.
 	Scale int
-	// Style applies to plain text only: ASS/SSA scripts bring their own.
-	Style SubtitleStyle
+	// The rest applies to plain text only: ASS/SSA scripts bring their own.
+	Effect   SubtitleEffect
+	Color    SubtitleColor
+	Position SubtitlePosition
 }
 
 func (l SubtitleLook) scale() float64 {

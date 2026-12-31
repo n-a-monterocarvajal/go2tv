@@ -100,17 +100,20 @@ func TestChromecastSubtitleFallbackDisabledWithoutFFmpeg(t *testing.T) {
 func TestBurnedSubtitleLookPersists(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
-	if look := currentSubtitleLook(); look.Scale != 100 || look.Style != utils.SubtitleStyleOutline {
+	if look := currentSubtitleLook(); look != (utils.SubtitleLook{Scale: 100}) {
 		t.Fatalf("default look: %+v", look)
 	}
 	newSubtitleScaleSelect().SetSelected("70%")
-	newSubtitleStyleSelect().SetSelectedIndex(1)
-	want := utils.SubtitleLook{Scale: 70, Style: utils.SubtitleStyleBox}
+	newSubtitlePositionSelect().SetSelectedIndex(1)
+	newSubtitleColorSelect().SetSelectedIndex(1)
+	newSubtitleEffectSelect().SetSelectedIndex(1)
+	want := utils.SubtitleLook{Scale: 70, Position: utils.SubtitlePositionRaised, Color: utils.SubtitleColorYellow, Effect: utils.SubtitleEffectShadow}
 	screen := &FyneScreen{}
 	if got := desktopChromecastTranscodeOptions(screen, 0).SubtitleLook; got != want {
 		t.Fatalf("cast look = %+v, want %+v", got, want)
 	}
-	if newSubtitleScaleSelect().Selected != "70%" || newSubtitleStyleSelect().SelectedIndex() != 1 {
+	if newSubtitleScaleSelect().Selected != "70%" || newSubtitlePositionSelect().SelectedIndex() != 1 ||
+		newSubtitleColorSelect().SelectedIndex() != 1 || newSubtitleEffectSelect().SelectedIndex() != 1 {
 		t.Fatal("settings do not show the saved look")
 	}
 }

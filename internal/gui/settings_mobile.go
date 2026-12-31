@@ -82,7 +82,9 @@ func mobileSettingsWindow(s *FyneScreen) (fyne.CanvasObject, func()) {
 		newChromecastSubtitleSettings(s),
 		widget.NewForm(
 			widget.NewFormItem(lang.L("Burned Subtitle Size"), newSubtitleScaleSelect()),
-			widget.NewFormItem(lang.L("Burned Subtitle Style"), newSubtitleStyleSelect()),
+			widget.NewFormItem(lang.L("Burned Subtitle Position"), newSubtitlePositionSelect()),
+			widget.NewFormItem(lang.L("Burned Subtitle Color"), newSubtitleColorSelect()),
+			widget.NewFormItem(lang.L("Burned Subtitle Effect"), newSubtitleEffectSelect()),
 		),
 		rememberPlayback,
 		container.NewHBox(clearPlaybackHistory),

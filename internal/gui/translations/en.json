@@ -414,8 +414,15 @@
     "Something went wrong. The diagnostics report has the details.": "Something went wrong. The diagnostics report has the details.",
     "Go2TV is not allowed to record the screen. Allow it in System Settings → Privacy & Security → Screen & System Audio Recording, then restart Go2TV.": "Go2TV is not allowed to record the screen. Allow it in System Settings → Privacy & Security → Screen & System Audio Recording, then restart Go2TV.",
     "Burned Subtitle Size": "Burned Subtitle Size",
-    "Burned Subtitle Style": "Burned Subtitle Style",
-    "White with outline": "White with outline",
-    "White on dark box": "White on dark box",
-    "Yellow with outline": "Yellow with outline"
+    "Burned Subtitle Position": "Burned Subtitle Position",
+    "Burned Subtitle Color": "Burned Subtitle Color",
+    "Burned Subtitle Effect": "Burned Subtitle Effect",
+    "Bottom": "Bottom",
+    "Raised": "Raised",
+    "High": "High",
+    "White": "White",
+    "Yellow": "Yellow",
+    "Uniform outline": "Uniform outline",
+    "Drop shadow": "Drop shadow",
+    "Dark box": "Dark box"
 }

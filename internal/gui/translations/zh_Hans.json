@@ -414,8 +414,15 @@
     "Something went wrong. The diagnostics report has the details.": "出现问题。诊断报告中包含详细信息。",
     "Go2TV is not allowed to record the screen. Allow it in System Settings → Privacy & Security → Screen & System Audio Recording, then restart Go2TV.": "Go2TV 没有录制屏幕的权限。请在“系统设置”→“隐私与安全性”→“录屏与系统录音”中允许，然后重新启动 Go2TV。",
     "Burned Subtitle Size": "烧录字幕大小",
-    "Burned Subtitle Style": "烧录字幕样式",
-    "White with outline": "白色带描边",
-    "White on dark box": "白色配深色底框",
-    "Yellow with outline": "黄色带描边"
+    "Burned Subtitle Position": "烧录字幕位置",
+    "Burned Subtitle Color": "烧录字幕颜色",
+    "Burned Subtitle Effect": "烧录字幕效果",
+    "Bottom": "底部",
+    "Raised": "稍高",
+    "High": "高",
+    "White": "白色",
+    "Yellow": "黄色",
+    "Uniform outline": "均匀描边",
+    "Drop shadow": "阴影",
+    "Dark box": "深色底框"
 }
