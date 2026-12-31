@@ -1112,6 +1112,7 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 				FFmpegSeek:                  ffmpegSeek,
 				FFmpegSubsPath:              screen.subsfile,
 				FFmpegEmbeddedSubtitle:      screen.embeddedSubtitle,
+				SubtitleLook:                currentSubtitleLook(),
 				TorrentSource:               torrentSubtitleSource(mediaPath, transcodeEnabled && !screen.CustomSubsCheck.Checked),
 				FFmpegAudioTrack:            audioTrack,
 				HideEmbeddedSubtitles:       screen.subtitlesOff,
@@ -3443,6 +3444,7 @@ func queueNext(screen *FyneScreen, clear bool) (*soapcalls.TVPayload, error) {
 		FFmpegPath:                  screen.ffmpegPath,
 		FFmpegSubsPath:              spath,
 		FFmpegEmbeddedSubtitle:      embeddedSubtitle,
+		SubtitleLook:                currentSubtitleLook(),
 		TorrentSource:               torrentSubtitleSource(fpath, automaticSubs && screen.Transcode),
 		Metadata:                    guiMediaMetadata("", oldMediaURL.Host, artworkAsset),
 	}

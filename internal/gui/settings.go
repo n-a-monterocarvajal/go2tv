@@ -348,6 +348,8 @@ func settingsWindow(s *FyneScreen) fyne.CanvasObject {
 
 	playbackSettings := container.NewVBox(
 		newChromecastSubtitleSettings(s),
+		newSettingsField(lang.L("Burned Subtitle Size"), newSubtitleScaleSelect()),
+		newSettingsField(lang.L("Burned Subtitle Style"), newSubtitleStyleSelect()),
 		newSettingsRow(
 			rememberPlaybackPositionCheck,
 			container.NewHBox(clearPlaybackHistoryButton),

@@ -51,6 +51,7 @@ type TVPayload struct {
 	FFmpegPath                  string
 	FFmpegSubsPath              string
 	FFmpegEmbeddedSubtitle      *utils.EmbeddedSubtitle
+	SubtitleLook                utils.SubtitleLook
 	TorrentSource               mediasource.Source
 	// FFmpegAudioTrack mirrors utils.TranscodeOptions.AudioTrack.
 	FFmpegAudioTrack     int

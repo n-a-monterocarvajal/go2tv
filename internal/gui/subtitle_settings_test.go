@@ -8,6 +8,8 @@ import (
 	"testing"
 
 	"github.com/alexballas/refyne/v2/test"
+
+	"go2tv.app/go2tv/v3/utils"
 )
 
 func TestChromecastSubtitleSettingPersistsAndAppliesOnNextLoad(t *testing.T) {
@@ -92,5 +94,23 @@ func TestChromecastSubtitleFallbackDisabledWithoutFFmpeg(t *testing.T) {
 				t.Fatal("restored FFmpeg did not allow fallback")
 			}
 		})
+	}
+}
+
+func TestBurnedSubtitleLookPersists(t *testing.T) {
+	app := test.NewApp()
+	t.Cleanup(app.Quit)
+	if look := currentSubtitleLook(); look.Scale != 100 || look.Style != utils.SubtitleStyleOutline {
+		t.Fatalf("default look: %+v", look)
+	}
+	newSubtitleScaleSelect().SetSelected("70%")
+	newSubtitleStyleSelect().SetSelectedIndex(1)
+	want := utils.SubtitleLook{Scale: 70, Style: utils.SubtitleStyleBox}
+	screen := &FyneScreen{}
+	if got := desktopChromecastTranscodeOptions(screen, 0).SubtitleLook; got != want {
+		t.Fatalf("cast look = %+v, want %+v", got, want)
+	}
+	if newSubtitleScaleSelect().Selected != "70%" || newSubtitleStyleSelect().SelectedIndex() != 1 {
+		t.Fatal("settings do not show the saved look")
 	}
 }

@@ -155,6 +155,7 @@ func (p *TVPayload) TranscodeOptionsSnapshot() *utils.TranscodeOptions {
 		FFmpegPath: p.FFmpegPath, SubsPath: p.FFmpegSubsPath,
 		AudioOnly:   strings.HasPrefix(p.MediaType, "audio/"),
 		SeekSeconds: p.FFmpegSeek, SubtitleSize: utils.SubtitleSizeMedium,
+		SubtitleLook:  p.SubtitleLook,
 		TorrentSource: p.TorrentSource, LogOutput: p.LogOutput,
 		EmbeddedSubtitle: copyEmbeddedSubtitle(p.FFmpegEmbeddedSubtitle),
 		AudioTrack:       p.FFmpegAudioTrack,

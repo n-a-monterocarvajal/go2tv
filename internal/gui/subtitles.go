@@ -184,6 +184,7 @@ func desktopChromecastTranscodeOptions(screen *FyneScreen, seekSeconds int) *uti
 		SubsPath:         screen.chromecastSubtitleBurnPath(true),
 		SeekSeconds:      seekSeconds,
 		SubtitleSize:     utils.SubtitleSizeMedium,
+		SubtitleLook:     currentSubtitleLook(),
 		LogOutput:        screen.Debug,
 		TorrentSource:    screen.chromecastTorrentBurnSource(true),
 		EmbeddedSubtitle: screen.embeddedSubtitle,

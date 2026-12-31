@@ -739,6 +739,7 @@ func (f *chromecastHLSFFmpeg) run(ctx context.Context, runDir string, first, cou
 		SubsPath:         f.opts.SubsPath,
 		SeekSeconds:      chromecastHLSStart(first),
 		SubtitleSize:     f.opts.SubtitleSize,
+		SubtitleLook:     f.opts.SubtitleLook,
 		SubtitleFontsDir: f.opts.SubtitleFontsDir,
 		LogOutput:        f.opts.LogOutput,
 		EmbeddedSubtitle: f.opts.EmbeddedSubtitle,

@@ -19,8 +19,8 @@ var (
 
 // subtitleBurnFilter builds the ffmpeg "subtitles" filter used to burn a UTF-8
 // subtitle file (see utf8SubtitleFile) into the video.
-func subtitleBurnFilter(subsPath string, size SubtitleSize, fontsDir string) string {
-	style := subtitleBurnStyle(size)
+func subtitleBurnFilter(subsPath string, size SubtitleSize, look SubtitleLook, fontsDir string) string {
+	style := subtitleBurnStyle(size, look)
 	if styledSubtitlePath(subsPath) {
 		style = ""
 		if fontsDir != "" {
@@ -30,8 +30,8 @@ func subtitleBurnFilter(subsPath string, size SubtitleSize, fontsDir string) str
 	return fmt.Sprintf("subtitles='%s'%s", escapeFFmpegPath(subsPath), style)
 }
 
-func subtitleBurnStyle(size SubtitleSize) string {
-	fontSize := 24
+func subtitleBurnStyle(size SubtitleSize, look SubtitleLook) string {
+	fontSize := 24.0
 	switch size {
 	case SubtitleSizeSmall:
 		fontSize = 20
@@ -39,7 +39,16 @@ func subtitleBurnStyle(size SubtitleSize) string {
 		fontSize = 30
 	}
 
-	return fmt.Sprintf(":force_style='FontSize=%d,Outline=1'", fontSize)
+	style := "Outline=1"
+	switch look.Style {
+	case SubtitleStyleBox:
+		// libass draws one box behind all lines, padded by Shadow.
+		style = "BorderStyle=4,Outline=0,Shadow=4,BackColour=&H60000000"
+	case SubtitleStyleYellow:
+		style = "Outline=1,PrimaryColour=&H0000FFFF"
+	}
+
+	return fmt.Sprintf(":force_style='FontSize=%g,%s'", fontSize*look.scale(), style)
 }
 
 func ffmpegFilterAvailable(ffmpegPath, name string) bool {

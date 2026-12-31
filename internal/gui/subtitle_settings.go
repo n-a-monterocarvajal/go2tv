@@ -1,12 +1,60 @@
 package gui
 
 import (
+	"fmt"
+	"slices"
+
 	"github.com/alexballas/refyne/v2"
 	"github.com/alexballas/refyne/v2/lang"
+	"github.com/alexballas/refyne/v2/widget"
+
+	"go2tv.app/go2tv/v3/utils"
 )
 
 // chromecastBurnSubtitlesPref keeps its historic name; it covers AirPlay too.
 const chromecastBurnSubtitlesPref = "BurnChromecastSubtitles"
+
+// The look of subtitles burned while transcoding, on every protocol.
+const (
+	subtitleScalePref = "BurnedSubtitleScale"
+	subtitleStylePref = "BurnedSubtitleStyle"
+)
+
+var subtitleScales = []int{50, 60, 70, 80, 90, 100, 115, 130, 150, 175, 200}
+
+// currentSubtitleLook reads the saved look for the next cast.
+func currentSubtitleLook() utils.SubtitleLook {
+	prefs := fyne.CurrentApp().Preferences()
+	return utils.SubtitleLook{
+		Scale: prefs.IntWithFallback(subtitleScalePref, 100),
+		Style: utils.SubtitleStyle(prefs.IntWithFallback(subtitleStylePref, int(utils.SubtitleStyleOutline))),
+	}
+}
+
+func newSubtitleScaleSelect() *widget.Select {
+	options := make([]string, len(subtitleScales))
+	for i, scale := range subtitleScales {
+		options[i] = fmt.Sprintf("%d%%", scale)
+	}
+	return newSubtitlePrefSelect(options, subtitleScales, subtitleScalePref, currentSubtitleLook().Scale)
+}
+
+func newSubtitleStyleSelect() *widget.Select {
+	options := []string{lang.L("White with outline"), lang.L("White on dark box"), lang.L("Yellow with outline")}
+	styles := []int{int(utils.SubtitleStyleOutline), int(utils.SubtitleStyleBox), int(utils.SubtitleStyleYellow)}
+	return newSubtitlePrefSelect(options, styles, subtitleStylePref, int(currentSubtitleLook().Style))
+}
+
+func newSubtitlePrefSelect(options []string, values []int, pref string, current int) *widget.Select {
+	choice := widget.NewSelect(options, nil)
+	if i := slices.Index(values, current); i >= 0 {
+		choice.SetSelectedIndex(i)
+	}
+	choice.OnChanged = func(string) {
+		fyne.CurrentApp().Preferences().SetInt(pref, values[choice.SelectedIndex()])
+	}
+	return choice
+}
 
 func newChromecastSubtitleSettings(screen *FyneScreen) *wrappingCheck {
 	prefs := fyne.CurrentApp().Preferences()
