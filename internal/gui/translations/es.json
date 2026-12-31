@@ -453,5 +453,18 @@
     "The file could not be found.": "No se encontró el archivo.",
     "Permission denied while opening the file.": "Permiso denegado al abrir el archivo.",
     "Something went wrong. The diagnostics report has the details.": "Algo salió mal. El informe de diagnóstico contiene los detalles.",
-    "Go2TV is not allowed to record the screen. Allow it in System Settings → Privacy & Security → Screen & System Audio Recording, then restart Go2TV.": "Go2TV no tiene permiso para grabar la pantalla. Permítelo en Configuración del Sistema → Privacidad y seguridad → Grabación de pantalla y audio del sistema, y luego reinicia Go2TV."
+    "Go2TV is not allowed to record the screen. Allow it in System Settings → Privacy & Security → Screen & System Audio Recording, then restart Go2TV.": "Go2TV no tiene permiso para grabar la pantalla. Permítelo en Configuración del Sistema → Privacidad y seguridad → Grabación de pantalla y audio del sistema, y luego reinicia Go2TV.",
+    "Burned-in Subtitles": "Subtítulos grabados en el video",
+    "Applies only to subtitles Go2TV burns into the video. Otherwise the TV draws them with its own settings.": "Solo se aplica a los subtítulos que Go2TV graba en el video. En los demás casos los dibuja la TV con sus propios ajustes.",
+    "Position": "Posición",
+    "Color": "Color",
+    "Edge Style": "Estilo de borde",
+    "Bottom": "Abajo",
+    "Raised": "Un poco más arriba",
+    "High": "Más arriba",
+    "White": "Blanco",
+    "Yellow": "Amarillo",
+    "Drop shadow": "Sombra paralela",
+    "Uniform outline": "Contorno uniforme",
+    "Dark box": "Fondo oscuro"
 }
