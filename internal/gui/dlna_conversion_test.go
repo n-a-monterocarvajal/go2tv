@@ -31,7 +31,11 @@ func TestDLNAConversionSettings(t *testing.T) {
 	if convert.SelectedIndex() != 0 || note.Visible() || audio.SelectedIndex() != 0 {
 		t.Fatal("defaults must keep converting video and audio to stereo")
 	}
+	box.Resize(fyne.NewSize(900, 300))
 	convert.SetSelectedIndex(1)
+	if note.Position().Y == 0 || audio.Position().Y != 0 {
+		t.Fatal("note shown over the first row")
+	}
 	audio.SetSelectedIndex(1)
 	if prefs.String(dlnaConvertPref) != dlnaConvertAudio || !prefs.Bool(dlnaSurroundPref) || !note.Visible() {
 		t.Fatal("audio only not stored, or its subtitle note hidden")

@@ -69,22 +69,22 @@ func TestDLNAConversionWithFFmpeg(t *testing.T) {
 
 	tt := []struct {
 		name               string
-		opts               TranscodeOptions
+		opts               *TranscodeOptions
 		format             string
 		video, audio       string
 		channels, bitDepth int
 		subtitles          int
 		duration           float64
 	}{
-		{name: "audio only", opts: TranscodeOptions{Conversion: Conversion{CopyVideo: true, Surround: true}},
+		{name: "audio only", opts: &TranscodeOptions{Conversion: Conversion{CopyVideo: true, Surround: true}},
 			format: "mpegts", video: "hevc", audio: "ac3", channels: 6, bitDepth: 10, duration: 10},
-		{name: "audio only seek", opts: TranscodeOptions{SeekSeconds: 6, Conversion: Conversion{CopyVideo: true, Start: start}},
+		{name: "audio only seek", opts: &TranscodeOptions{SeekSeconds: 6, Conversion: Conversion{CopyVideo: true, Start: start}},
 			format: "mpegts", video: "hevc", audio: "aac", channels: 2, bitDepth: 10, duration: 6},
-		{name: "torrent subtitles", opts: TranscodeOptions{SeekSeconds: 6, TorrentSource: stubTorrent{}, Conversion: Conversion{CopyVideo: true, Surround: true, Start: start}},
+		{name: "torrent subtitles", opts: &TranscodeOptions{SeekSeconds: 6, TorrentSource: stubTorrent{}, Conversion: Conversion{CopyVideo: true, Surround: true, Start: start}},
 			format: "matroska", video: "hevc", audio: "ac3", channels: 6, bitDepth: 10, subtitles: 1, duration: 6},
-		{name: "video only seek", opts: TranscodeOptions{SeekSeconds: 6, Conversion: Conversion{CopyAudio: true}},
+		{name: "video only seek", opts: &TranscodeOptions{SeekSeconds: 6, Conversion: Conversion{CopyAudio: true}},
 			format: "mpegts", video: "h264", audio: "dts", channels: 6, bitDepth: 8, duration: 4},
-		{name: "surround", opts: TranscodeOptions{Conversion: Conversion{Surround: true}},
+		{name: "surround", opts: &TranscodeOptions{Conversion: Conversion{Surround: true}},
 			format: "mpegts", video: "h264", audio: "ac3", channels: 6, bitDepth: 8, duration: 10},
 	}
 	for _, tc := range tt {
@@ -97,7 +97,7 @@ func TestDLNAConversionWithFFmpeg(t *testing.T) {
 			defer out.Close()
 			var ff exec.Cmd
 			// The wrapper hides the file, as an HTTP response cannot seek.
-			if err := ServeDLNATranscodedStream(t.Context(), struct{ io.Writer }{out}, media, &ff, &tc.opts); err != nil {
+			if err := ServeDLNATranscodedStream(t.Context(), struct{ io.Writer }{out}, media, &ff, tc.opts); err != nil {
 				t.Fatal(err)
 			}
 			got, err := GetMediaStreamsContext(t.Context(), ffmpeg, out.Name())

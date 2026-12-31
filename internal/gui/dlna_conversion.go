@@ -34,9 +34,16 @@ func newDLNAConversionSettings() fyne.CanvasObject {
 	values := []string{"", dlnaConvertAudio, dlnaConvertVideo}
 	convert := widget.NewSelect([]string{lang.L("Video and audio"), lang.L("Audio only"), lang.L("Video only")}, nil)
 	audio := widget.NewSelect([]string{lang.L("Stereo (AAC)"), lang.L("Up to 5.1 (Dolby Digital)")}, nil)
+	box := container.NewVBox(
+		newSettingsField(lang.L("Convert for DLNA"), convert),
+		note,
+		newSettingsField(lang.L("Converted Audio (DLNA)"), audio),
+	)
 	show := func(value string) {
 		note.Hidden = value != dlnaConvertAudio
-		note.Refresh()
+		// Wrap to the row's width before the layout asks for the height.
+		note.Resize(fyne.NewSize(box.Size().Width, note.Size().Height))
+		box.Refresh()
 		if value == dlnaConvertVideo {
 			audio.Disable()
 		} else {
@@ -57,11 +64,7 @@ func newDLNAConversionSettings() fyne.CanvasObject {
 	}
 	audio.OnChanged = func(string) { prefs.SetBool(dlnaSurroundPref, audio.SelectedIndex() == 1) }
 
-	return container.NewVBox(
-		newSettingsField(lang.L("Convert for DLNA"), convert),
-		note,
-		newSettingsField(lang.L("Converted Audio (DLNA)"), audio),
-	)
+	return box
 }
 
 // dlnaConversion is the user's choice for a transcode of the media at path,
