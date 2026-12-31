@@ -500,6 +500,7 @@ func openMediaPickerForWindow(screen *FyneScreen, w fyne.Window, onPaths func(*F
 // setInternalSubsDropdownNoSubs empties the embedded subtitles dropdown.
 // ffmpegMissing means tracks are unknown, not absent, so say why.
 func setInternalSubsDropdownNoSubs(screen *FyneScreen, ffmpegMissing bool) {
+	screen.probedStreams = nil
 	screen.SelectInternalSubs.Options = []string{}
 	screen.SelectInternalSubs.PlaceHolder = lang.L("No Embedded Subs")
 	toolTip := ""
@@ -524,12 +525,19 @@ func setInternalSubsDropdownWithSubs(screen *FyneScreen, subs []string) {
 	screen.SelectInternalSubs.Enable()
 }
 
-func showInternalSubsProbe(screen *FyneScreen, subs []string, err error) {
+func showInternalSubsProbe(screen *FyneScreen, streams *utils.MediaStreams, err error) {
+	defer screen.refreshSubtitleTracks()
 	if err != nil {
 		setInternalSubsDropdownNoSubs(screen, errors.Is(err, utils.ErrFFmpegUnavailable))
 		return
 	}
-	setInternalSubsDropdownWithSubs(screen, subs)
+	if len(streams.Subtitles) == 0 {
+		setInternalSubsDropdownNoSubs(screen, false)
+		screen.probedStreams = streams
+		return
+	}
+	screen.probedStreams = streams
+	setInternalSubsDropdownWithSubs(screen, subtitleTrackLabels(streams.Subtitles, screen.showsImageSubtitles(false)))
 }
 
 // updateInternalSubsDropdownAsync refreshes the embedded subtitles dropdown
@@ -552,13 +560,13 @@ func updateInternalSubsDropdownAsync(screen *FyneScreen, mediaFile string) {
 		defer done()
 		// After the dropdown update is queued.
 		defer close(probed)
-		subs, err := utils.GetSubsContext(ctx, ffmpeg, mediaFile)
+		streams, err := utils.GetMediaStreamsContext(ctx, ffmpeg, mediaFile)
 		fyne.Do(func() {
 			defer cancel()
 			if ctx.Err() != nil || screen.mediafile != mediaFile || screen.SelectInternalSubs == nil {
 				return
 			}
-			showInternalSubsProbe(screen, subs, err)
+			showInternalSubsProbe(screen, streams, err)
 		})
 	}()
 }
@@ -3442,15 +3450,12 @@ func queueNext(screen *FyneScreen, clear bool) (*soapcalls.TVPayload, error) {
 	}()
 	_, progressive := mediasource.Lookup(fpath)
 	if automaticSubs && screen.Transcode && spath == "" && strings.HasPrefix(mediaType, "video/") && !progressive {
-		subs, probeErr := utils.GetSubsContext(ctx, screen.ffmpegPath, fpath)
+		streams, probeErr := utils.GetMediaStreamsContext(ctx, screen.ffmpegPath, fpath)
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
 		if probeErr == nil {
-			tracks := make([]int, len(subs))
-			for track := range tracks {
-				tracks[track] = track
-			}
+			tracks := automaticSubtitleOrder(streams.Subtitles, preferredSubtitleLanguage())
 			spath, embeddedSubtitle, err = prepareEmbeddedSubtitles(ctx, screen.ffmpegPath, fpath, tracks, burns, true)
 			if err != nil {
 				return nil, err

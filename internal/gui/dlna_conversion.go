@@ -44,8 +44,9 @@ type dlnaConversionPanel struct {
 }
 
 // newDLNAConversionPanel chooses what Transcode converts in the next DLNA cast.
-// It sits under Transcode and starts from the last choice made.
-func newDLNAConversionPanel() *dlnaConversionPanel {
+// It sits under Transcode and starts from the last choice made. changed, if any,
+// runs after a new choice of what to convert.
+func newDLNAConversionPanel(changed func()) *dlnaConversionPanel {
 	prefs := fyne.CurrentApp().Preferences()
 	note := widget.NewLabel(lang.L("The TV draws the subtitles with its own settings, so the subtitle size and style chosen in Settings don't apply. Image subtitles (PGS, VobSub) can't be shown this way. Subtitles inside a torrent are shown once its download is complete. Converting before casting takes a few minutes and as much free disk space as the file, but the TV can then seek and keep the subtitles in time."))
 	note.Wrapping = fyne.TextWrapWord
@@ -90,6 +91,9 @@ func newDLNAConversionPanel() *dlnaConversionPanel {
 		value := values[convert.SelectedIndex()]
 		prefs.SetString(dlnaConvertPref, value)
 		show(value)
+		if changed != nil {
+			changed()
+		}
 	}
 	audio.SetSelectedIndex(0)
 	if prefs.Bool(dlnaSurroundPref) {
@@ -104,6 +108,7 @@ func newDLNAConversionPanel() *dlnaConversionPanel {
 // kind of device is selected. Cast Desktop has its own conversion. Called on
 // the UI thread.
 func (s *FyneScreen) refreshDLNAConversionPanel() {
+	s.refreshSubtitleTracks()
 	if s.dlnaConversionPanel == nil {
 		return
 	}

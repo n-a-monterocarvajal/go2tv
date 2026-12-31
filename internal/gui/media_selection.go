@@ -31,6 +31,7 @@ type mediaSelectionCard struct {
 	source      *hotkeySelect
 	subtitles   *hotkeySelect
 	media, subs *selectionRow
+	automatic   *widget.Label // what Automatic will use
 	content     *fyne.Container
 	radio       *widget.Button
 	syncing     bool
@@ -108,6 +109,10 @@ func newMediaSelectionCard(s *FyneScreen, preview, clearSubs *widget.Button) *me
 	}
 	c.media = newSelectionRow(preview, s.MediaBrowse, s.ClearMedia)
 	c.media.text.title = c.media.name
+	c.automatic = widget.NewLabel("")
+	c.automatic.SizeName = theme.SizeNameCaptionText
+	c.automatic.Truncation = fyne.TextTruncateEllipsis
+	c.automatic.Hide()
 	c.subs = newSelectionRow(s.SubsBrowse, clearSubs)
 	c.source = newHotkeySelect(s, []string{lang.L("Local File"), lang.L("URL"), lang.L("Torrent")}, func(value string) {
 		if c.syncing {
@@ -167,7 +172,7 @@ func newMediaSelectionCard(s *FyneScreen, preview, clearSubs *widget.Button) *me
 	if s.internalSubsToolTip != nil {
 		internalSubs = s.internalSubsToolTip
 	}
-	c.content = container.NewVBox(selectors, mediaArea, audioRow, newTorrentControls(s), internalSubs, c.subs)
+	c.content = container.NewVBox(selectors, mediaArea, audioRow, newTorrentControls(s), c.automatic, internalSubs, c.subs)
 	c.bindSource(preview)
 	c.refresh()
 	return c

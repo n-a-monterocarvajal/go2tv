@@ -24,7 +24,7 @@ import (
 func TestDLNAConversionPanel(t *testing.T) {
 	test.NewTempApp(t)
 	prefs := fyne.CurrentApp().Preferences()
-	panel := newDLNAConversionPanel()
+	panel := newDLNAConversionPanel(nil)
 	columns, whole, note := panel.Objects[0].(*fyne.Container), panel.Objects[1].(*widget.Check), panel.Objects[len(panel.Objects)-1]
 	field := func(i int) *widget.Select {
 		return columns.Objects[i].(*fyne.Container).Objects[0].(*widget.Select)
@@ -75,7 +75,7 @@ func TestDLNAConversionPanelVisibility(t *testing.T) {
 	}
 	for _, tc := range tt {
 		t.Run(tc.name, func(t *testing.T) {
-			s := &FyneScreen{Transcode: tc.transcode, Screencast: tc.screencast, selectedDeviceType: tc.device, dlnaConversionPanel: newDLNAConversionPanel()}
+			s := &FyneScreen{Transcode: tc.transcode, Screencast: tc.screencast, selectedDeviceType: tc.device, dlnaConversionPanel: newDLNAConversionPanel(nil)}
 			s.refreshDLNAConversionPanel()
 			if got := s.dlnaConversionPanel.Visible(); got != tc.want {
 				t.Fatalf("visible %v, want %v", got, tc.want)
@@ -257,7 +257,7 @@ func TestConversionSpace(t *testing.T) {
 	if err := os.WriteFile(movie, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	s := &FyneScreen{Transcode: true, videoFormats: []string{".mkv"}, dlnaConversionPanel: newDLNAConversionPanel()}
+	s := &FyneScreen{Transcode: true, videoFormats: []string{".mkv"}, dlnaConversionPanel: newDLNAConversionPanel(nil)}
 	space := s.dlnaConversionPanel.space
 	if s.refreshConversionSpace(); space.Visible() {
 		t.Fatal("estimate shown without a file")
@@ -288,7 +288,7 @@ func TestConversionPanelTorrent(t *testing.T) {
 	fyne.CurrentApp().Preferences().SetString(dlnaConvertPref, dlnaConvertAudio)
 	path, source := filepath.Join(t.TempDir(), "film.mkv"), &downloadingSource{}
 	t.Cleanup(mediasource.Register(path, source))
-	s := &FyneScreen{Transcode: true, videoFormats: []string{".mkv"}, dlnaConversionPanel: newDLNAConversionPanel(), mediafile: path}
+	s := &FyneScreen{Transcode: true, videoFormats: []string{".mkv"}, dlnaConversionPanel: newDLNAConversionPanel(nil), mediafile: path}
 	panel := s.dlnaConversionPanel
 	s.refreshConversionSpace()
 	if !panel.whole.Disabled() || !panel.space.Visible() || !strings.HasPrefix(panel.space.Text, "This torrent") {

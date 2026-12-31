@@ -87,6 +87,7 @@ type FyneScreen struct {
 	extractedSubtitle        extractedSubtitle
 	convertedFile            convertedFile
 	SelectInternalSubs       *widget.Select
+	probedStreams            *utils.MediaStreams // of mediafile; nil until probed
 	CurrentPos               binding.String
 	EndPos                   binding.String
 	serverStopCTX            context.Context

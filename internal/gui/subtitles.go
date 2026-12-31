@@ -58,9 +58,7 @@ func prepareDesktopSubtitles(screen *FyneScreen, mediaPath string, burn, automat
 			}
 		case automaticEmbedded && !screen.CustomSubsCheck.Checked && (screen.subsfile == "" || slices.Contains(screen.tempFiles, screen.subsfile)) &&
 			!screen.ExternalMediaURL.Checked && screen.mediaKindForPath(mediaPath) == "video":
-			for track := range screen.SelectInternalSubs.Options {
-				tracks = append(tracks, track)
-			}
+			tracks = screen.automaticSubtitleTracks()
 			automatic = true
 		}
 		if len(tracks) > 0 {
@@ -95,7 +93,7 @@ func prepareDesktopSubtitles(screen *FyneScreen, mediaPath string, burn, automat
 	return nil
 }
 
-// prepareTorrentSubtitles extracts the first text track of a torrent for a cast
+// prepareTorrentSubtitles extracts the automatic text track of a torrent for a cast
 // that copies the video. That reads the whole file, so it has to be here already.
 func prepareTorrentSubtitles(ctx context.Context, screen *FyneScreen, mediaPath string, extract bool) {
 	if !torrentMediaSelected(screen) {
@@ -111,14 +109,11 @@ func prepareTorrentSubtitles(ctx context.Context, screen *FyneScreen, mediaPath 
 	if custom || !extract || !mediasource.Complete(mediaPath) {
 		return
 	}
-	names, err := utils.GetSubsContext(ctx, screen.ffmpegPath, mediaPath)
-	if err != nil {
-		return // none, and they are optional
+	streams, err := utils.GetMediaStreamsContext(ctx, screen.ffmpegPath, mediaPath)
+	if err != nil || len(streams.Subtitles) == 0 {
+		return // they are optional
 	}
-	tracks := make([]int, len(names))
-	for i := range tracks {
-		tracks[i] = i
-	}
+	tracks := automaticSubtitleOrder(streams.Subtitles, preferredSubtitleLanguage())
 	path = screen.extractedSubtitle.path(mediaPath, tracks)
 	reused := path != ""
 	if !reused {

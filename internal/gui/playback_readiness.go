@@ -41,6 +41,7 @@ func (l *playbackStatusLabel) MouseIn(e *desktop.MouseEvent) {
 
 // Called on the UI thread; keep all playback slots present in every state.
 func (s *FyneScreen) refreshPlaybackReadiness() {
+	s.refreshSubtitleTracks()
 	if s.SlideBar != nil {
 		s.SlideBar.Enable()
 	}
