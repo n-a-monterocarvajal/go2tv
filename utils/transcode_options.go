@@ -59,6 +59,8 @@ type TranscodeOptions struct {
 	// AudioTrack selects a one-based source audio stream (FFmpeg 0:a:N-1).
 	// Zero keeps FFmpeg's default selection.
 	AudioTrack int
+	// Conversion applies to DLNA video only.
+	Conversion Conversion
 
 	initLogOnce sync.Once
 	logger      *slog.Logger

@@ -158,8 +158,21 @@ func (p *TVPayload) TranscodeOptionsSnapshot() *utils.TranscodeOptions {
 		TorrentSource: p.TorrentSource, LogOutput: p.LogOutput,
 		EmbeddedSubtitle: copyEmbeddedSubtitle(p.FFmpegEmbeddedSubtitle),
 		AudioTrack:       p.FFmpegAudioTrack,
+		Conversion:       p.Conversion,
 	}
 }
+
+// WireMediaType is the MIME type of the bytes the renderer receives.
+func (p *TVPayload) WireMediaType() string {
+	if p.Transcode && strings.HasPrefix(p.MediaType, "video/") && p.TranscodeOptionsSnapshot().KeepsSubtitles() {
+		return "video/x-matroska"
+	}
+	return utils.DLNAResourceMediaType(p.MediaType, p.Transcode)
+}
+
+// BurnsSubtitles reports a transcode that draws subtitles into the video.
+// Without it the renderer gets them as a file.
+func (p *TVPayload) BurnsSubtitles() bool { return p.Transcode && !p.Conversion.CopyVideo }
 
 func copyEmbeddedSubtitle(embedded *utils.EmbeddedSubtitle) *utils.EmbeddedSubtitle {
 	if embedded == nil {

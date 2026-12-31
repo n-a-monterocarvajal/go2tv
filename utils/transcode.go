@@ -71,6 +71,15 @@ func serveDLNATranscodedStream(ctx context.Context, w io.Writer, input any, ff *
 		return ErrInvalidInput
 	}
 
+	if opts.Conversion.CopyVideo {
+		args := copiedVideoArgs(in, opts)
+		if logger != nil {
+			logger.DebugContext(ctx, "transcode attempt", "encoder", "copy", "args", args)
+		}
+		_, err := runFFmpegTranscode(ctx, ff, input, in, w, args)
+		return err
+	}
+
 	burn, err := prepareSubtitleBurn(ctx, opts)
 	defer burn.cleanup()
 	if err != nil {
@@ -134,10 +143,9 @@ func serveDLNATranscodedStream(ctx context.Context, w io.Writer, input any, ff *
 			args = append(args, "-sn")
 		}
 		args = append(args, plan.codecArgs...)
+		args = append(args, opts.Conversion.audioArgs()...)
 		args = append(
 			args,
-			"-acodec", "aac",
-			"-ac", "2",
 			"-movflags", "+faststart",
 			"-fflags", "nobuffer",
 			"-flags", "low_delay",

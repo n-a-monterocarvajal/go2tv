@@ -23,6 +23,7 @@ type castSeek struct {
 	seconds    int
 	epoch      uint64
 	audioTrack int
+	conversion utils.Conversion
 }
 
 // seekWanted reports that the cast about to start does so for seek, not from
@@ -60,7 +61,7 @@ func restartDLNATranscode(s *FyneScreen, tv *soapcalls.TVPayload, seconds int, e
 	}
 	started, superseded := false, false
 	if selected {
-		started, superseded = s.playAfterCompatibilityCheck(ctx, target, &castSeek{seconds, epoch, tv.FFmpegAudioTrack})
+		started, superseded = s.playAfterCompatibilityCheck(ctx, target, &castSeek{seconds, epoch, tv.FFmpegAudioTrack, tv.Conversion})
 	}
 	if !started && !superseded {
 		replayDLNACast(ctx, s, target, tv, resume, seconds)
@@ -114,6 +115,7 @@ func replayPayload(s *FyneScreen, old *soapcalls.TVPayload, target playbackTarge
 		FFmpegEmbeddedSubtitle:      old.FFmpegEmbeddedSubtitle,
 		TorrentSource:               old.TorrentSource,
 		FFmpegAudioTrack:            old.FFmpegAudioTrack,
+		Conversion:                  old.Conversion,
 		HideEmbeddedSubtitles:       old.HideEmbeddedSubtitles,
 	}
 }

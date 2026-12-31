@@ -202,11 +202,16 @@ func (s *HTTPserver) StartServing(serverStarted chan<- error) {
 func (s *HTTPserver) StartServer(serverStarted chan<- error, media, subtitles any,
 	tvpayload *soapcalls.TVPayload, screen Screen,
 ) {
-	if !tvpayload.Transcode {
+	if !tvpayload.BurnsSubtitles() {
 		preparedURL, preparedSubtitles, err := PrepareDLNASubtitles(tvpayload.Context(), tvpayload.SubtitlesURL, subtitles, tvpayload.FFmpegPath)
 		if err != nil {
 			serverStarted <- err
 			return
+		}
+		if data, ok := preparedSubtitles.([]byte); ok && tvpayload.Conversion.Start > 0 {
+			if preparedSubtitles, ok = utils.ShiftSRT(tvpayload.Context(), data, tvpayload.Conversion.Start); !ok {
+				preparedSubtitles = []byte(noSubtitlesSRT)
+			}
 		}
 		tvpayload.SubtitlesURL, subtitles = preparedURL, preparedSubtitles
 		if tvpayload.HideEmbeddedSubtitles {
@@ -232,7 +237,7 @@ func (s *HTTPserver) StartServer(serverStarted chan<- error, media, subtitles an
 	// required to serve new files with our existing HTTP server.
 	s.AddHandler(mURL.Path, tvpayload, nil, media)
 
-	if sURL.Path != "/." && !tvpayload.Transcode {
+	if sURL.Path != "/." && !tvpayload.BurnsSubtitles() {
 		s.AddHandler(sURL.Path, nil, nil, subtitles)
 	}
 
@@ -663,7 +668,7 @@ func serveContentWithDLNAOptions(w http.ResponseWriter, r *http.Request, tv *soa
 	if tv != nil {
 		isMedia = true
 		transcode = tv.Transcode
-		mediaType = utils.DLNAResourceMediaType(tv.MediaType, transcode)
+		mediaType = tv.WireMediaType()
 		seek = tv.Seekable
 		tv.Log().Debug("", "Method", "DLNAMediaHTTP", "Action", "Request", "HTTP Method", r.Method, "Path", r.URL.Path,
 			"TimeSeekRange", r.Header.Get("TimeSeekRange.dlna.org"), "Range", r.Header.Get("Range"),

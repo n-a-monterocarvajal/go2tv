@@ -91,12 +91,15 @@ func replayDLNACast(ctx context.Context, screen *FyneScreen, target playbackTarg
 		} else {
 			_, artwork = screen.resolveCachedGUIArtwork(old.MediaPath, old.MediaType, true)
 		}
+		conversion, seconds := screen.atKeyframe(startupCtx, old.Conversion, old.MediaPath, seconds)
 		if startupCtx.Err() != nil {
 			return
 		}
+		screen.ffmpegSeek.Store(int64(seconds))
 		screen.SetMediaType(old.MediaType)
 		screen.mediaDuration = old.MediaDuration
 		payload := replayPayload(screen, old, target, listenAddress, callbackPath, seconds)
+		payload.Conversion = conversion
 		payload.SetContext(streamCtx)
 		screen.dlnaQueueMu.Lock()
 		screen.dlnaCastDevice = target.device

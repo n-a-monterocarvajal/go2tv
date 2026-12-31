@@ -943,6 +943,7 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 		if seekRestart {
 			ffmpegSeek, audioTrack, transcodeEnabled = seek.seconds, seek.audioTrack, true
 		}
+		var conversion utils.Conversion
 		screen.clearResumeSession()
 
 		if !screen.ExternalMediaURL.Checked {
@@ -1044,7 +1045,15 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 			}
 		}
 
-		if err := prepareDesktopSubtitles(screen, mediaPath, transcodeEnabled, transcodeEnabled); err != nil {
+		if transcodeEnabled {
+			if conversion = screen.dlnaConversion(startupCtx, mediaPath, mediaType); seekRestart {
+				conversion = seek.conversion
+			}
+		}
+		if err := prepareDesktopSubtitles(screen, mediaPath, transcodeEnabled && !conversion.CopyVideo, transcodeEnabled); err != nil {
+			if conversion.CopyVideo && errors.Is(err, utils.ErrBitmapSubtitles) {
+				err = fmt.Errorf("%w. %s", utils.ErrBitmapSubtitles, lang.L(convertVideoHint))
+			}
 			if startupCtx.Err() != nil {
 				return
 			}
@@ -1059,6 +1068,10 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 				mediaDuration = duration
 			}
 		}
+		if startupCtx.Err() != nil {
+			return
+		}
+		conversion, ffmpegSeek = screen.atKeyframe(startupCtx, conversion, mediaPath, ffmpegSeek)
 		if startupCtx.Err() != nil {
 			return
 		}
@@ -1114,6 +1127,7 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 				FFmpegEmbeddedSubtitle:      screen.embeddedSubtitle,
 				TorrentSource:               torrentSubtitleSource(mediaPath, transcodeEnabled && !screen.CustomSubsCheck.Checked),
 				FFmpegAudioTrack:            audioTrack,
+				Conversion:                  conversion,
 				HideEmbeddedSubtitles:       screen.subtitlesOff,
 			}
 		}
@@ -3368,6 +3382,11 @@ func queueNext(screen *FyneScreen, clear bool) (*soapcalls.TVPayload, error) {
 	if err != nil {
 		return nil, err
 	}
+	var conversion utils.Conversion
+	if screen.Transcode {
+		conversion = screen.dlnaConversion(ctx, fpath, mediaType)
+	}
+	burns := screen.Transcode && !conversion.CopyVideo
 	var embeddedSubtitle *utils.EmbeddedSubtitle
 	// Remove an extracted file unless the queued session accepts ownership.
 	ownedSubtitle := ""
@@ -3387,7 +3406,7 @@ func queueNext(screen *FyneScreen, clear bool) (*soapcalls.TVPayload, error) {
 			for track := range tracks {
 				tracks[track] = track
 			}
-			spath, embeddedSubtitle, err = prepareEmbeddedSubtitles(ctx, screen.ffmpegPath, fpath, tracks, screen.Transcode, true)
+			spath, embeddedSubtitle, err = prepareEmbeddedSubtitles(ctx, screen.ffmpegPath, fpath, tracks, burns, true)
 			if err != nil {
 				return nil, err
 			}
@@ -3444,6 +3463,7 @@ func queueNext(screen *FyneScreen, clear bool) (*soapcalls.TVPayload, error) {
 		FFmpegSubsPath:              spath,
 		FFmpegEmbeddedSubtitle:      embeddedSubtitle,
 		TorrentSource:               torrentSubtitleSource(fpath, automaticSubs && screen.Transcode),
+		Conversion:                  conversion,
 		Metadata:                    guiMediaMetadata("", oldMediaURL.Host, artworkAsset),
 	}
 	if spath == "" {
@@ -3451,7 +3471,7 @@ func queueNext(screen *FyneScreen, clear bool) (*soapcalls.TVPayload, error) {
 	}
 	nextTvData.SetContext(ctx)
 	var subtitles any = spath
-	if !screen.Transcode && spath != "" {
+	if !burns && spath != "" {
 		subtitleURL, prepared, err := httphandlers.PrepareDLNASubtitles(nextTvData.Context(), nextTvData.SubtitlesURL, spath, screen.ffmpegPath)
 		if err != nil {
 			return nil, err
@@ -3480,7 +3500,7 @@ func queueNext(screen *FyneScreen, clear bool) (*soapcalls.TVPayload, error) {
 		return nil, context.Canceled
 	}
 	server.AddHandler(mURL.Path, nextTvData, nil, mediaFile)
-	if !screen.Transcode && sURL.Path != "" && sURL.Path != "/." {
+	if !burns && sURL.Path != "" && sURL.Path != "/." {
 		server.AddHandler(sURL.Path, nil, nil, subtitles)
 	}
 	registerGUIArtwork(server, artworkAsset)
