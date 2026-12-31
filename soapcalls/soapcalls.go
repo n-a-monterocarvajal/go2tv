@@ -162,12 +162,10 @@ func (p *TVPayload) TranscodeOptionsSnapshot() *utils.TranscodeOptions {
 	}
 }
 
-// WireMediaType is the MIME type of the bytes the renderer receives.
-func (p *TVPayload) WireMediaType() string {
-	if p.Transcode && strings.HasPrefix(p.MediaType, "video/") && p.TranscodeOptionsSnapshot().KeepsSubtitles() {
-		return "video/x-matroska"
-	}
-	return utils.DLNAResourceMediaType(p.MediaType, p.Transcode)
+// PausableStream reports a conversion that waits while the renderer stops
+// reading: one of a video with an end, not of a live source.
+func (p *TVPayload) PausableStream() bool {
+	return p.Transcode && p.MediaDuration > 0 && strings.HasPrefix(p.MediaType, "video/")
 }
 
 // BurnsSubtitles reports a transcode that draws subtitles into the video.

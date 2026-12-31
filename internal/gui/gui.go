@@ -112,6 +112,7 @@ type FyneScreen struct {
 	LoopSelectedCheck        *widget.Check
 	TranscodeCheckBox        *widget.Check
 	dlnaConversionPanel      fyne.CanvasObject
+	mainScroll               *container.Scroll
 	ScreencastCheckBox       *widget.Check
 	Stop                     *widget.Button
 	DeviceList               *deviceList
@@ -177,6 +178,7 @@ type FyneScreen struct {
 	audioPicker              audioPicker
 	skips                    skipState
 	dlnaSeekRestart          atomic.Bool
+	heldCast                 atomic.Pointer[heldCast]
 	chromecastTranscode      *chromecastSource // the running progressive transcode
 	dlnaCastDevice           devType           // the device tvdata is for
 	seekEpoch                atomic.Uint64     // counts endSeeks: a seek belongs to one cast
@@ -357,6 +359,7 @@ func Start(ctx context.Context, s *FyneScreen) {
 	w.SetOnDropped(onDropFiles(s))
 
 	mainContent := container.NewScroll(container.NewPadded(mainWindow(s)))
+	s.mainScroll = mainContent
 	// Before Settings is built, so the relaxed-discovery checkbox shows the
 	// session's real mode.
 	applyRelaxedDiscoveryPref()

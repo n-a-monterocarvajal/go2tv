@@ -46,17 +46,19 @@ func isMPEGTS(head []byte) bool {
 }
 
 // DLNAContentFeaturesOptions describes only capabilities that are true for
-// the bytes served by the HTTP endpoint. Profile names and FLAGS are omitted
+// the bytes served by the HTTP endpoint. Profile names are omitted
 // unless a future classifier can verify them from the actual media stream.
 type DLNAContentFeaturesOptions struct {
 	TimeSeek  bool
 	ByteSeek  bool
 	Converted bool
+	// Pausable streams wait while the renderer leaves the connection unread.
+	Pausable bool
 }
 
 // BuildDLNAContentFeatures builds contentFeatures.dlna.org for a resource.
 func BuildDLNAContentFeatures(opts DLNAContentFeaturesOptions) string {
-	features := make([]string, 0, 2)
+	features := make([]string, 0, 3)
 	switch {
 	case opts.TimeSeek && opts.ByteSeek:
 		features = append(features, "DLNA.ORG_OP=11")
@@ -69,6 +71,11 @@ func BuildDLNAContentFeatures(opts DLNAContentFeaturesOptions) string {
 		features = append(features, "DLNA.ORG_CI=1")
 	} else {
 		features = append(features, "DLNA.ORG_CI=0")
+	}
+	if opts.Pausable {
+		// Streaming and background transfer, connection stalling (how DLNA
+		// pauses HTTP) and DLNA 1.5, which makes the other bits count.
+		features = append(features, "DLNA.ORG_FLAGS=01700000000000000000000000000000")
 	}
 	return strings.Join(features, ";")
 }

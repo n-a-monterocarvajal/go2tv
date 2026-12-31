@@ -43,7 +43,7 @@
     "Converted audio": "Converted audio",
     "Stereo (AAC)": "Stereo (AAC)",
     "Up to 5.1 (Dolby Digital)": "Up to 5.1 (Dolby Digital)",
-    "The TV draws the subtitles with its own settings, so the subtitle size and style chosen in Settings don't apply. Image subtitles (PGS, VobSub) can't be shown this way.": "The TV draws the subtitles with its own settings, so the subtitle size and style chosen in Settings don't apply. Image subtitles (PGS, VobSub) can't be shown this way.",
+    "The TV draws the subtitles with its own settings, so the subtitle size and style chosen in Settings don't apply. Image subtitles (PGS, VobSub) can't be shown this way. Subtitles inside a torrent are shown once its download is complete.": "The TV draws the subtitles with its own settings, so the subtitle size and style chosen in Settings don't apply. Image subtitles (PGS, VobSub) can't be shown this way. Subtitles inside a torrent are shown once its download is complete.",
     "Set Convert for DLNA to Video and audio to show these subtitles, or select an external text subtitle file.": "Set Convert for DLNA to Video and audio to show these subtitles, or select an external text subtitle file.",
     "Remember Playback Position": "Remember Playback Position",
     "Debug logs are empty": "Debug logs are empty",

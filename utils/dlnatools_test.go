@@ -83,6 +83,7 @@ func TestBuildDLNAContentFeatures(t *testing.T) {
 		{name: "time seek", opts: DLNAContentFeaturesOptions{TimeSeek: true}, want: "DLNA.ORG_OP=10;DLNA.ORG_CI=0"},
 		{name: "both seek modes", opts: DLNAContentFeaturesOptions{TimeSeek: true, ByteSeek: true}, want: "DLNA.ORG_OP=11;DLNA.ORG_CI=0"},
 		{name: "converted", opts: DLNAContentFeaturesOptions{Converted: true}, want: "DLNA.ORG_CI=1"},
+		{name: "pausable", opts: DLNAContentFeaturesOptions{Converted: true, Pausable: true}, want: "DLNA.ORG_CI=1;DLNA.ORG_FLAGS=01700000000000000000000000000000"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

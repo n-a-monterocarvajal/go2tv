@@ -26,7 +26,7 @@ func TestDLNAConversionPanel(t *testing.T) {
 	panel := newDLNAConversionPanel().(*fyne.Container)
 	columns, note := panel.Objects[0].(*fyne.Container), panel.Objects[1]
 	field := func(i int) *widget.Select {
-		return columns.Objects[i].(*fyne.Container).Objects[1].(*widget.Select)
+		return columns.Objects[i].(*fyne.Container).Objects[0].(*widget.Select)
 	}
 	convert, audio := field(0), field(1)
 	if convert.SelectedIndex() != 0 || note.Visible() || audio.SelectedIndex() != 0 {

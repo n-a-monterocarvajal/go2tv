@@ -7,11 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"go2tv.app/go2tv/v3/internal/mediasource"
 )
-
-type stubTorrent struct{ mediasource.Source }
 
 func TestConversionFor(t *testing.T) {
 	tt := []struct {
@@ -73,15 +69,12 @@ func TestDLNAConversionWithFFmpeg(t *testing.T) {
 		format             string
 		video, audio       string
 		channels, bitDepth int
-		subtitles          int
 		duration           float64
 	}{
 		{name: "audio only", opts: &TranscodeOptions{Conversion: Conversion{CopyVideo: true, Surround: true}},
 			format: "mpegts", video: "hevc", audio: "ac3", channels: 6, bitDepth: 10, duration: 10},
 		{name: "audio only seek", opts: &TranscodeOptions{SeekSeconds: 6, Conversion: Conversion{CopyVideo: true, Start: start}},
 			format: "mpegts", video: "hevc", audio: "aac", channels: 2, bitDepth: 10, duration: 6},
-		{name: "torrent subtitles", opts: &TranscodeOptions{SeekSeconds: 6, TorrentSource: stubTorrent{}, Conversion: Conversion{CopyVideo: true, Surround: true, Start: start}},
-			format: "matroska", video: "hevc", audio: "ac3", channels: 6, bitDepth: 10, subtitles: 1, duration: 6},
 		{name: "video only seek", opts: &TranscodeOptions{SeekSeconds: 6, Conversion: Conversion{CopyAudio: true}},
 			format: "mpegts", video: "h264", audio: "dts", channels: 6, bitDepth: 8, duration: 4},
 		{name: "surround", opts: &TranscodeOptions{Conversion: Conversion{Surround: true}},
@@ -105,11 +98,10 @@ func TestDLNAConversionWithFFmpeg(t *testing.T) {
 				t.Fatal(err)
 			}
 			if got.FormatNames[0] != tc.format || got.Video.Codec != tc.video || got.Video.BitDepth != tc.bitDepth ||
-				got.Audio[0].Codec != tc.audio || got.Audio[0].Channels != tc.channels || len(got.Subtitles) != tc.subtitles {
-				t.Fatalf("got %v %+v %+v %+v", got.FormatNames, got.Video, got.Audio, got.Subtitles)
+				got.Audio[0].Codec != tc.audio || got.Audio[0].Channels != tc.channels {
+				t.Fatalf("got %v %+v %+v", got.FormatNames, got.Video, got.Audio)
 			}
-			// Matroska written to a pipe has no duration.
-			if tc.format == "mpegts" && (got.Duration < tc.duration-0.5 || got.Duration > tc.duration+0.5) {
+			if got.Duration < tc.duration-0.5 || got.Duration > tc.duration+0.5 {
 				t.Fatalf("duration %v, want about %v", got.Duration, tc.duration)
 			}
 		})

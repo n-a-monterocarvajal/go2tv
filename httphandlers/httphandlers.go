@@ -665,7 +665,7 @@ func serveContentWithDLNAOptions(w http.ResponseWriter, r *http.Request, tv *soa
 	if tv != nil {
 		isMedia = true
 		transcode = tv.Transcode
-		mediaType = tv.WireMediaType()
+		mediaType = utils.DLNAResourceMediaType(tv.MediaType, transcode)
 		seek = tv.Seekable
 		tv.Log().Debug("", "Method", "DLNAMediaHTTP", "Action", "Request", "HTTP Method", r.Method, "Path", r.URL.Path,
 			"TimeSeekRange", r.Header.Get("TimeSeekRange.dlna.org"), "Range", r.Header.Get("Range"),
@@ -779,7 +779,7 @@ func serveContentReadClose(w http.ResponseWriter, r *http.Request, tv *soapcalls
 	}
 
 	if r.Header.Get("getcontentFeatures.dlna.org") == "1" {
-		w.Header()["contentFeatures.dlna.org"] = []string{utils.BuildDLNAContentFeatures(utils.DLNAContentFeaturesOptions{Converted: transcode})}
+		w.Header()["contentFeatures.dlna.org"] = []string{utils.BuildDLNAContentFeatures(utils.DLNAContentFeaturesOptions{Converted: transcode, Pausable: tv != nil && tv.PausableStream()})}
 	}
 	// In ffmpeg we can emulate seek support for live streams
 	if transcode && r.Method == http.MethodGet && (strings.HasPrefix(mediaType, "video/") || strings.HasPrefix(mediaType, "audio/")) {
@@ -862,6 +862,7 @@ func serveContentCustomType(w http.ResponseWriter, r *http.Request, tv *soapcall
 		w.Header()["contentFeatures.dlna.org"] = []string{utils.BuildDLNAContentFeatures(utils.DLNAContentFeaturesOptions{
 			ByteSeek:  seek && !transcode,
 			Converted: transcode,
+			Pausable:  tv != nil && tv.PausableStream(),
 		})}
 	}
 	if transcode && r.Method == http.MethodHead && f.file == nil {

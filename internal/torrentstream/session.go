@@ -282,6 +282,9 @@ type fileSource struct {
 func (f *fileSource) URL() string  { return f.url }
 func (f *fileSource) MIME() string { return MediaMIME(f.file.DisplayPath()) }
 func (f *fileSource) Size() int64  { return f.file.Length() }
+func (f *fileSource) Complete() bool {
+	return f.file.BytesCompleted() == f.file.Length()
+}
 func (f *fileSource) Open(ctx context.Context) (io.ReadSeekCloser, error) {
 	if err := f.session.ctx.Err(); err != nil {
 		return nil, err

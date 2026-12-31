@@ -31,7 +31,7 @@ const (
 // It sits under Transcode and starts from the last choice made.
 func newDLNAConversionPanel() fyne.CanvasObject {
 	prefs := fyne.CurrentApp().Preferences()
-	note := widget.NewLabel(lang.L("The TV draws the subtitles with its own settings, so the subtitle size and style chosen in Settings don't apply. Image subtitles (PGS, VobSub) can't be shown this way."))
+	note := widget.NewLabel(lang.L("The TV draws the subtitles with its own settings, so the subtitle size and style chosen in Settings don't apply. Image subtitles (PGS, VobSub) can't be shown this way. Subtitles inside a torrent are shown once its download is complete."))
 	note.Wrapping = fyne.TextWrapWord
 	note.SizeName = theme.SizeNameCaptionText
 
@@ -40,8 +40,8 @@ func newDLNAConversionPanel() fyne.CanvasObject {
 	audio := widget.NewSelect([]string{lang.L("Stereo (AAC)"), lang.L("Up to 5.1 (Dolby Digital)")}, nil)
 	panel := container.NewVBox(
 		container.NewGridWithColumns(2,
-			container.NewVBox(widget.NewLabel(lang.L("Convert for DLNA")), convert),
-			container.NewVBox(widget.NewLabel(lang.L("Converted audio")), audio),
+			container.NewBorder(nil, nil, widget.NewLabel(lang.L("Convert for DLNA")), nil, convert),
+			container.NewBorder(nil, nil, widget.NewLabel(lang.L("Converted audio")), nil, audio),
 		),
 		note,
 	)
@@ -81,10 +81,14 @@ func (s *FyneScreen) refreshDLNAConversionPanel() {
 		return
 	}
 	dlna := s.selectedDeviceType == devices.DeviceTypeDLNA || s.selectedDeviceType == ""
-	if s.Transcode && dlna && !s.Screencast {
-		s.dlnaConversionPanel.Show()
-	} else {
+	if !s.Transcode || !dlna || s.Screencast {
 		s.dlnaConversionPanel.Hide()
+		return
+	}
+	s.dlnaConversionPanel.Show()
+	if s.mainScroll != nil {
+		// The window opens as tall as its content without the panel.
+		s.mainScroll.ScrollToBottom()
 	}
 }
 

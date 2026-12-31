@@ -622,8 +622,14 @@ func (p *TVPayload) PlayPauseStopSoapCallContext(ctx context.Context, action str
 
 	p.Log().Debug(string(resBytes), "Method", "AVTransportActionSoapCall", "Action", action+" Response", "Status Code", strconv.Itoa(res.StatusCode), "Headers", json.RawMessage(headerBytesRes))
 
+	if action == "Pause" && res.StatusCode >= http.StatusBadRequest && bytes.Contains(resBytes, []byte("<errorCode>701</errorCode>")) {
+		return ErrPauseRefused
+	}
 	return nil
 }
+
+// ErrPauseRefused is a renderer that cannot pause the stream it is playing.
+var ErrPauseRefused = errors.New("the device cannot pause this stream")
 
 func isTimeout(err error) bool {
 	var ne interface{ Timeout() bool }
@@ -1283,7 +1289,7 @@ func (p *TVPayload) GetProtocolInfoContext(ctx context.Context) error {
 
 	p.Log().Debug(string(resBytes), "Method", "GetProtocolInfo", "Action", "Response", "Status Code", strconv.Itoa(res.StatusCode), "Headers", json.RawMessage(headerBytesRes))
 
-	wireMediaType := p.WireMediaType()
+	wireMediaType := utils.DLNAResourceMediaType(p.MediaType, p.Transcode)
 	if err := parseProtocolInfo(resBytes, wireMediaType); err != nil {
 		p.Log().Error("Media compatibility check failed", "Method", "GetProtocolInfo",
 			"MediaType", p.MediaType, "WireMediaType", wireMediaType,
