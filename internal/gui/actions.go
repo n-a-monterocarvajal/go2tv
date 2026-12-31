@@ -1071,6 +1071,10 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 		if startupCtx.Err() != nil {
 			return
 		}
+		conversion, ffmpegSeek = screen.atKeyframe(startupCtx, conversion, mediaPath, ffmpegSeek)
+		if startupCtx.Err() != nil {
+			return
+		}
 		screen.mediaDuration = mediaDuration
 		screen.ffmpegSeek.Store(int64(ffmpegSeek))
 		screen.dlnaQueueMu.Lock()
@@ -1155,7 +1159,6 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 
 // launchDLNACast serves screen.tvdata and plays it on target.
 func launchDLNACast(screen *FyneScreen, startupCtx context.Context, target playbackTarget, whereToListen string, mediaFile any, subsfile string, artworkAsset *metadata.ArtworkAsset) (*dlnaPlaybackSession, bool) {
-	startAtKeyframe(startupCtx, screen, screen.tvdata)
 	showDLNATranscodeTimeline(screen, screen.tvdata)
 	if screen.httpserver != nil {
 		screen.httpserver.StopServer()

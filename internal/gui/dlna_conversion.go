@@ -12,7 +12,6 @@ import (
 	"github.com/alexballas/refyne/v2/lang"
 	"github.com/alexballas/refyne/v2/widget"
 
-	"go2tv.app/go2tv/v3/soapcalls"
 	"go2tv.app/go2tv/v3/utils"
 )
 
@@ -85,18 +84,17 @@ func (s *FyneScreen) dlnaConversion(ctx context.Context, path, mediaType string)
 	return conversion.For(streams)
 }
 
-// startAtKeyframe moves the start of a copied video back to where it can
-// begin, so that the timeline and the subtitles match it.
-func startAtKeyframe(ctx context.Context, s *FyneScreen, tv *soapcalls.TVPayload) {
-	tv.Conversion.Start = 0
-	if !tv.Transcode || !tv.Conversion.CopyVideo || tv.FFmpegSeek <= 0 {
-		return
+// atKeyframe is conversion for a cast from seconds on. A copied video starts at
+// the keyframe before, which the timeline and the subtitles have to match.
+func (s *FyneScreen) atKeyframe(ctx context.Context, conversion utils.Conversion, path string, seconds int) (utils.Conversion, int) {
+	conversion.Start = 0
+	if !conversion.CopyVideo || seconds <= 0 {
+		return conversion, seconds
 	}
-	start, err := utils.KeyframeBefore(ctx, tv.FFmpegPath, tv.MediaPath, tv.FFmpegSeek)
+	start, err := utils.KeyframeBefore(ctx, s.ffmpegPath, path, seconds)
 	if err != nil {
-		tv.Log().Warn("keyframe not found; subtitles may be off", "error", err)
-		start = float64(tv.FFmpegSeek)
+		start = float64(seconds) // FFmpeg finds one; subtitles may be off
 	}
-	tv.Conversion.Start, tv.FFmpegSeek = start, int(start)
-	s.ffmpegSeek.Store(int64(start))
+	conversion.Start = start
+	return conversion, int(start)
 }
