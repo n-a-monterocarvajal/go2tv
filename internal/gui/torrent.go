@@ -177,6 +177,7 @@ func (s *FyneScreen) useTorrent(session *torrentstream.Session, cancel context.C
 	go func() {
 		ticker := time.NewTicker(time.Second)
 		defer ticker.Stop()
+		complete := false
 		for {
 			s.torrent.mu.Lock()
 			current := s.torrent.session == session
@@ -201,6 +202,10 @@ func (s *FyneScreen) useTorrent(session *torrentstream.Session, cancel context.C
 					s.torrent.cancelButton.Show()
 				}
 			})
+			if now := total > 0 && completed == total; now != complete {
+				complete = now
+				fyne.Do(s.refreshConversionSpace)
+			}
 			<-ticker.C
 		}
 	}()

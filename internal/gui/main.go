@@ -427,7 +427,7 @@ func mainWindow(s *FyneScreen) fyne.CanvasObject {
 	advancedOptions := container.New(playbackModesLayout{}, transcodeToggle, screencastToggle, rtmpToggle)
 	advancedHeader := widget.NewRichText(&widget.TextSegment{Text: lang.L("Advanced Options"), Style: widget.RichTextStyle{SizeName: theme.SizeNameCaptionText}})
 
-	s.dlnaConversionPanel = newDLNAConversionPanel()
+	s.dlnaConversionPanel = newDLNAConversionPanel(s.refreshSubtitleTracks)
 	s.refreshDLNAConversionPanel()
 
 	s.selectedArtwork = newSelectedArtwork()

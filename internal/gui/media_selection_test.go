@@ -470,15 +470,15 @@ func TestMediaCardEmbeddedPickerExplainsProbe(t *testing.T) {
 	ffmpegHint := lang.L("ffmpeg is required. install it or update ffmpeg path in Settings")
 	tt := []struct {
 		name        string
-		tracks      []string
+		tracks      []utils.SubtitleStream
 		err         error
 		wantEnabled bool
 		placeholder string
 		toolTip     string
 	}{
 		{"ffmpeg missing", nil, ffmpegErr, false, lang.L("Requires ffmpeg"), ffmpegHint},
-		{"no tracks", nil, utils.ErrNoSubs, false, lang.L("No Embedded Subs"), ""},
-		{"tracks found", []string{"eng"}, nil, true, lang.L("Embedded Subs"), ""},
+		{"no tracks", nil, nil, false, lang.L("No Embedded Subs"), ""},
+		{"tracks found", []utils.SubtitleStream{{Language: "eng"}}, nil, true, lang.L("Embedded Subs"), ""},
 	}
 	for _, tc := range tt {
 		t.Run(tc.name, func(t *testing.T) {
@@ -488,7 +488,7 @@ func TestMediaCardEmbeddedPickerExplainsProbe(t *testing.T) {
 			s.mediafile = media
 			// Start from the ffmpeg hint so stale explanations would show.
 			showInternalSubsProbe(s, nil, ffmpegErr)
-			showInternalSubsProbe(s, tc.tracks, tc.err)
+			showInternalSubsProbe(s, &utils.MediaStreams{Subtitles: tc.tracks}, tc.err)
 			c.subtitles.SetSelected(lang.L(subtitleEmbedded))
 			if got := !s.SelectInternalSubs.Disabled(); got != tc.wantEnabled {
 				t.Fatalf("embedded picker enabled = %v, want %v", got, tc.wantEnabled)

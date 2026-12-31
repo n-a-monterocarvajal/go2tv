@@ -19,6 +19,16 @@ import (
 	"time"
 )
 
+func TestParseMediaStreamsSubtitleTags(t *testing.T) {
+	streams, err := parseMediaStreams([]byte(`{"streams":[
+		{"index":2,"codec_type":"subtitle","codec_name":"subrip","disposition":{"forced":1},"tags":{"language":"spa","title":"Forzados"}},
+		{"index":3,"codec_type":"subtitle","codec_name":"hdmv_pgs_subtitle"}]}`))
+	want := []SubtitleStream{{Index: 2, Codec: "subrip", Language: "spa", Title: "Forzados", Forced: true}, {Index: 3, Codec: "hdmv_pgs_subtitle", Bitmap: true}}
+	if err != nil || !slices.Equal(streams.Subtitles, want) {
+		t.Fatalf("subtitles %+v, %v; want %+v", streams, err, want)
+	}
+}
+
 func TestParseMediaStreams(t *testing.T) {
 	tt := []struct {
 		fixture   string

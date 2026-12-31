@@ -96,10 +96,10 @@ func TestChromecastEmbeddedSubtitleSelection(t *testing.T) {
 		{name: "automatic extraction failure allows playback", mode: subtitleAutomatic, failExtraction: true},
 		{name: "manual extraction failure reported", mode: subtitleEmbedded, selected: "Second", failExtraction: true, wantError: true},
 		{name: "automatic bitmap track allows playback", mode: subtitleAutomatic, bitmap: true},
-		{name: "manual bitmap track failure reported", mode: subtitleEmbedded, selected: "eng", bitmap: true, wantError: true},
+		{name: "manual bitmap track failure reported", mode: subtitleEmbedded, selected: "English", bitmap: true, wantError: true},
 		{name: "automatic bitmap burn", mode: subtitleAutomatic, bitmap: true, burn: true, transcode: true, native: true},
-		{name: "manual bitmap burn", mode: subtitleEmbedded, selected: "eng", bitmap: true, burn: true, transcode: true, native: true},
-		{name: "bitmap requires burn during transcoding", mode: subtitleEmbedded, selected: "eng", bitmap: true, transcode: true, wantError: true},
+		{name: "manual bitmap burn", mode: subtitleEmbedded, selected: "English", bitmap: true, burn: true, transcode: true, native: true},
+		{name: "bitmap requires burn during transcoding", mode: subtitleEmbedded, selected: "English", bitmap: true, transcode: true, wantError: true},
 		{name: "automatic ASS burn preserves original", mode: subtitleAutomatic, burn: true, transcode: true, native: true},
 		{name: "switch receiver captions to original ASS burn", mode: subtitleAutomatic, burn: true, transcode: true, native: true, receiverFirst: true},
 		{name: "manual ASS burn preserves selected track", mode: subtitleEmbedded, selected: "Second", burn: true, transcode: true, native: true, track: 1},
@@ -126,7 +126,7 @@ func TestChromecastEmbeddedSubtitleSelection(t *testing.T) {
 			}
 			card.subtitles.SetSelected(lang.L(tc.mode))
 			if tc.selected != "" {
-				screen.SelectInternalSubs.SetSelected(tc.selected)
+				selectTestSubtitle(t, screen, tc.selected)
 			}
 			if tc.sidecar {
 				screen.subsfile = sidecar
@@ -167,7 +167,7 @@ func TestChromecastEmbeddedSubtitleSelection(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if card.subtitles.Selected != lang.L(tc.mode) || screen.SelectInternalSubs.Selected != tc.selected {
+			if card.subtitles.Selected != lang.L(tc.mode) || !strings.HasPrefix(screen.SelectInternalSubs.Selected, tc.selected) || (tc.selected == "" && screen.SelectInternalSubs.Selected != "") {
 				t.Fatal("playback changed subtitle preference")
 			}
 			server := httphandlers.NewServer("127.0.0.1:0")

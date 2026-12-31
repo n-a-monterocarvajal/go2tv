@@ -91,8 +91,8 @@ func TestDLNAEmbeddedSubtitleSelection(t *testing.T) {
 		{name: "manual burn preparation failure reported", media: srt, mode: subtitleEmbedded, selected: "Second", transcode: true, missingMedia: true, wantError: true},
 		{name: "bitmap allows playback", media: bitmap, mode: subtitleAutomatic},
 		{name: "bitmap burn", media: bitmap, mode: subtitleAutomatic, transcode: true, native: true, bitmap: true},
-		{name: "manual bitmap requires transcoding", media: bitmap, mode: subtitleEmbedded, selected: "eng", bitmap: true, wantError: true},
-		{name: "manual bitmap burn", media: bitmap, mode: subtitleEmbedded, selected: "eng", transcode: true, native: true, bitmap: true},
+		{name: "manual bitmap requires transcoding", media: bitmap, mode: subtitleEmbedded, selected: "English", bitmap: true, wantError: true},
+		{name: "manual bitmap burn", media: bitmap, mode: subtitleEmbedded, selected: "English", transcode: true, native: true, bitmap: true},
 		{name: "bitmap-first uses native TV captions", media: mixed, mode: subtitleAutomatic},
 		{name: "first bitmap burn", media: mixed, mode: subtitleAutomatic, transcode: true, native: true, bitmap: true},
 	}
@@ -105,7 +105,7 @@ func TestDLNAEmbeddedSubtitleSelection(t *testing.T) {
 			}
 			card.subtitles.SetSelected(lang.L(tc.mode))
 			if tc.selected != "" {
-				screen.SelectInternalSubs.SetSelected(tc.selected)
+				selectTestSubtitle(t, screen, tc.selected)
 			}
 			if tc.sidecar {
 				screen.subsfile = sidecar
@@ -152,7 +152,7 @@ func TestDLNAEmbeddedSubtitleSelection(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if card.subtitles.Selected != lang.L(tc.mode) || screen.SelectInternalSubs.Selected != tc.selected {
+			if card.subtitles.Selected != lang.L(tc.mode) || !strings.HasPrefix(screen.SelectInternalSubs.Selected, tc.selected) || (tc.selected == "" && screen.SelectInternalSubs.Selected != "") {
 				t.Fatal("playback changed subtitle preference")
 			}
 			if tc.mode == subtitleAutomatic && !tc.transcode && !tc.sidecar && len(screen.tempFiles) != priorTemps {

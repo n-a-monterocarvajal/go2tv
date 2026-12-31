@@ -479,6 +479,11 @@ type SubtitleStream struct {
 	Index  int
 	Codec  string
 	Bitmap bool
+	// Language is the container's tag, such as "spa" or "es-419"; often empty.
+	Language string
+	Title    string
+	// Forced marks a track with only the foreign parts of the dialogue.
+	Forced bool
 }
 
 type ffprobeStreams struct {
@@ -509,7 +514,12 @@ type ffprobeStreams struct {
 		Disposition      struct {
 			Default     int `json:"default"`
 			AttachedPic int `json:"attached_pic"`
+			Forced      int `json:"forced"`
 		} `json:"disposition"`
+		Tags struct {
+			Language string `json:"language"`
+			Title    string `json:"title"`
+		} `json:"tags"`
 		SideDataList []struct {
 			SideDataType string `json:"side_data_type"`
 			DVProfile    int    `json:"dv_profile"`
@@ -733,9 +743,12 @@ func parseMediaStreams(output []byte) (*MediaStreams, error) {
 			})
 		case "subtitle":
 			result.Subtitles = append(result.Subtitles, SubtitleStream{
-				Index:  s.Index,
-				Codec:  s.CodecName,
-				Bitmap: bitmapSubtitleCodec(s.CodecName),
+				Index:    s.Index,
+				Codec:    s.CodecName,
+				Bitmap:   bitmapSubtitleCodec(s.CodecName),
+				Language: s.Tags.Language,
+				Title:    s.Tags.Title,
+				Forced:   s.Disposition.Forced == 1,
 			})
 		}
 	}

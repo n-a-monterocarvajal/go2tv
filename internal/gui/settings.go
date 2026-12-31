@@ -347,6 +347,7 @@ func settingsWindow(s *FyneScreen) fyne.CanvasObject {
 	)
 
 	playbackSettings := container.NewVBox(
+		newSettingsField(lang.L("Preferred Subtitle Language"), newPreferredSubtitleSelect(s)),
 		newChromecastSubtitleSettings(s),
 		newSettingsRow(
 			rememberPlaybackPositionCheck,

@@ -17,13 +17,14 @@ import (
 	"github.com/alexballas/refyne/v2/widget"
 
 	"go2tv.app/go2tv/v3/devices"
+	"go2tv.app/go2tv/v3/internal/mediasource"
 	"go2tv.app/go2tv/v3/utils"
 )
 
 func TestDLNAConversionPanel(t *testing.T) {
 	test.NewTempApp(t)
 	prefs := fyne.CurrentApp().Preferences()
-	panel := newDLNAConversionPanel()
+	panel := newDLNAConversionPanel(nil)
 	columns, whole, note := panel.Objects[0].(*fyne.Container), panel.Objects[1].(*widget.Check), panel.Objects[len(panel.Objects)-1]
 	field := func(i int) *widget.Select {
 		return columns.Objects[i].(*fyne.Container).Objects[0].(*widget.Select)
@@ -74,7 +75,7 @@ func TestDLNAConversionPanelVisibility(t *testing.T) {
 	}
 	for _, tc := range tt {
 		t.Run(tc.name, func(t *testing.T) {
-			s := &FyneScreen{Transcode: tc.transcode, Screencast: tc.screencast, selectedDeviceType: tc.device, dlnaConversionPanel: newDLNAConversionPanel()}
+			s := &FyneScreen{Transcode: tc.transcode, Screencast: tc.screencast, selectedDeviceType: tc.device, dlnaConversionPanel: newDLNAConversionPanel(nil)}
 			s.refreshDLNAConversionPanel()
 			if got := s.dlnaConversionPanel.Visible(); got != tc.want {
 				t.Fatalf("visible %v, want %v", got, tc.want)
@@ -260,7 +261,7 @@ func TestConversionSpace(t *testing.T) {
 	if err := os.WriteFile(movie, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	s := &FyneScreen{Transcode: true, videoFormats: []string{".mkv"}, dlnaConversionPanel: newDLNAConversionPanel()}
+	s := &FyneScreen{Transcode: true, videoFormats: []string{".mkv"}, dlnaConversionPanel: newDLNAConversionPanel(nil)}
 	space := s.dlnaConversionPanel.space
 	if s.refreshConversionSpace(); space.Visible() {
 		t.Fatal("estimate shown without a file")
@@ -274,6 +275,33 @@ func TestConversionSpace(t *testing.T) {
 		if !space.Visible() || strings.HasPrefix(space.Text, "Not enough") == enough {
 			t.Fatalf("%d bytes: %q", size, space.Text)
 		}
+	}
+}
+
+type downloadingSource struct {
+	mediasource.Source
+	complete bool
+}
+
+func (d *downloadingSource) Size() int64    { return 1e6 }
+func (d *downloadingSource) Complete() bool { return d.complete }
+
+// A torrent is not converted first until it is complete.
+func TestConversionPanelTorrent(t *testing.T) {
+	test.NewTempApp(t)
+	fyne.CurrentApp().Preferences().SetString(dlnaConvertPref, dlnaConvertAudio)
+	path, source := filepath.Join(t.TempDir(), "film.mkv"), &downloadingSource{}
+	t.Cleanup(mediasource.Register(path, source))
+	s := &FyneScreen{Transcode: true, videoFormats: []string{".mkv"}, dlnaConversionPanel: newDLNAConversionPanel(nil), mediafile: path}
+	panel := s.dlnaConversionPanel
+	s.refreshConversionSpace()
+	if !panel.whole.Disabled() || !panel.space.Visible() || !strings.HasPrefix(panel.space.Text, "This torrent") {
+		t.Fatalf("downloading: disabled %v, %q", panel.whole.Disabled(), panel.space.Text)
+	}
+	source.complete = true
+	s.refreshConversionSpace()
+	if panel.whole.Disabled() || !panel.whole.Checked || strings.HasPrefix(panel.space.Text, "This torrent") {
+		t.Fatalf("complete: disabled %v, %q", panel.whole.Disabled(), panel.space.Text)
 	}
 }
 
