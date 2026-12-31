@@ -215,6 +215,10 @@ func TestDLNACastConvertsWholeFile(t *testing.T) {
 	if d := tv.ConvertedStreams.Duration; d < 19 || d > 21 {
 		t.Fatalf("duration %v, want 20", d)
 	}
+	s.setActiveDevice(s.selectedDevice)
+	if d, _, ok := s.currentStreamDetails(); !ok || !d.converted || d.sent.Encoder != "" || d.sent.AudioCopied || d.subtitles == "" || !d.sent.Known() {
+		t.Fatalf("stream details %+v", d)
+	}
 	get := func(url, byteRange string) (int, string) {
 		t.Helper()
 		req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, url, nil)

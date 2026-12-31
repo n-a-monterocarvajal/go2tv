@@ -380,6 +380,10 @@ func (s *FyneScreen) currentStreamDetails() (d streamDetails, path string, ok bo
 		}
 		path = payload.MediaPath
 		d.sent, d.converted = server.TranscodeInfo(payload.MediaURL)
+		if payload.ConvertedStreams != nil {
+			// Converted before the cast.
+			d.sent, d.converted = utils.TranscodeInfo{Output: *payload.ConvertedStreams}, true
+		}
 		opts := payload.TranscodeOptionsSnapshot()
 		d.reason = conversionReason(opts, s.Screencast)
 		switch {
@@ -387,7 +391,7 @@ func (s *FyneScreen) currentStreamDetails() (d streamDetails, path string, ok bo
 			d.subtitles, d.torrent = burnedSubtitles(opts)
 		case opts.SubsPath != "":
 			d.subtitles = lang.L("separate file") + subtitleFileName(opts.SubsPath)
-		case !payload.Transcode && !payload.HideEmbeddedSubtitles:
+		case !payload.Transcode && !payload.HideEmbeddedSubtitles && payload.ConvertedStreams == nil:
 			// Named in text once the probe finds any.
 			d.subtitles = nativeSubtitles
 		}
