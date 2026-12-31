@@ -38,7 +38,8 @@ const (
 // dlnaConversionPanel also follows the conversion of a whole file.
 type dlnaConversionPanel struct {
 	*fyne.Container
-	space    *widget.Label // disk space for the selected file
+	whole    *widget.Check
+	space    *widget.Label // disk space for the selected file, or why it is not needed
 	progress *widget.ProgressBar
 }
 
@@ -96,7 +97,7 @@ func newDLNAConversionPanel() *dlnaConversionPanel {
 	}
 	audio.OnChanged = func(string) { prefs.SetBool(dlnaSurroundPref, audio.SelectedIndex() == 1) }
 
-	return &dlnaConversionPanel{panel, space, progress}
+	return &dlnaConversionPanel{panel, whole, space, progress}
 }
 
 // refreshDLNAConversionPanel shows the panel while Transcode is on and no other
@@ -155,14 +156,22 @@ func (s *FyneScreen) atKeyframe(ctx context.Context, conversion utils.Conversion
 }
 
 // refreshConversionSpace estimates the disk space for converting the selected
-// file first. Called on the UI thread.
+// file first, which an unfinished torrent cannot do. Called on the UI thread.
 func (s *FyneScreen) refreshConversionSpace() {
 	panel := s.dlnaConversionPanel
 	if panel == nil {
 		return
 	}
 	text := ""
-	if size := conversionSize(s.mediafile); size > 0 && s.mediaKindForPath(s.mediafile) == "video" {
+	_, torrent := mediasource.Lookup(s.mediafile)
+	downloading := torrent && !mediasource.Complete(s.mediafile)
+	if downloading {
+		panel.whole.Disable()
+		text = lang.L("This torrent is cast while it downloads. At 100%, it can be converted first and its own subtitles can be shown.")
+	} else {
+		panel.whole.Enable()
+	}
+	if size := conversionSize(s.mediafile); size > 0 && !downloading && s.mediaKindForPath(s.mediafile) == "video" {
 		free, known := utils.FreeDiskSpace(os.TempDir())
 		switch {
 		case !known:

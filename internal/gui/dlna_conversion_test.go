@@ -17,6 +17,7 @@ import (
 	"github.com/alexballas/refyne/v2/widget"
 
 	"go2tv.app/go2tv/v3/devices"
+	"go2tv.app/go2tv/v3/internal/mediasource"
 	"go2tv.app/go2tv/v3/utils"
 )
 
@@ -270,6 +271,33 @@ func TestConversionSpace(t *testing.T) {
 		if !space.Visible() || strings.HasPrefix(space.Text, "Not enough") == enough {
 			t.Fatalf("%d bytes: %q", size, space.Text)
 		}
+	}
+}
+
+type downloadingSource struct {
+	mediasource.Source
+	complete bool
+}
+
+func (d *downloadingSource) Size() int64    { return 1e6 }
+func (d *downloadingSource) Complete() bool { return d.complete }
+
+// A torrent is not converted first until it is complete.
+func TestConversionPanelTorrent(t *testing.T) {
+	test.NewTempApp(t)
+	fyne.CurrentApp().Preferences().SetString(dlnaConvertPref, dlnaConvertAudio)
+	path, source := filepath.Join(t.TempDir(), "film.mkv"), &downloadingSource{}
+	t.Cleanup(mediasource.Register(path, source))
+	s := &FyneScreen{Transcode: true, videoFormats: []string{".mkv"}, dlnaConversionPanel: newDLNAConversionPanel(), mediafile: path}
+	panel := s.dlnaConversionPanel
+	s.refreshConversionSpace()
+	if !panel.whole.Disabled() || !panel.space.Visible() || !strings.HasPrefix(panel.space.Text, "This torrent") {
+		t.Fatalf("downloading: disabled %v, %q", panel.whole.Disabled(), panel.space.Text)
+	}
+	source.complete = true
+	s.refreshConversionSpace()
+	if panel.whole.Disabled() || !panel.whole.Checked || strings.HasPrefix(panel.space.Text, "This torrent") {
+		t.Fatalf("complete: disabled %v, %q", panel.whole.Disabled(), panel.space.Text)
 	}
 }
 

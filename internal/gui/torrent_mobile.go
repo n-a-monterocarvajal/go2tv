@@ -108,3 +108,6 @@ func mobileMediaMIMEContext(ctx context.Context, uri fyne.URI) (string, error) {
 	}
 	return mime, err
 }
+
+// refreshConversionSpace is for the desktop panel of DLNA conversions.
+func (s *FyneScreen) refreshConversionSpace() {}

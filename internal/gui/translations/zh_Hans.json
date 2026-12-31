@@ -47,6 +47,7 @@
     "Temporary disk space: about %s": "临时磁盘空间：约 %s",
     "Temporary disk space: about %s (%s free)": "临时磁盘空间：约 %s（可用 %s）",
     "Not enough disk space to convert before casting: about %s needed, %s free. The file is converted while casting.": "磁盘空间不足，无法在投屏前转换：约需 %s，可用 %s。文件将在投屏时转换。",
+    "This torrent is cast while it downloads. At 100%, it can be converted first and its own subtitles can be shown.": "此种子会边下载边投屏。达到 100% 后，可以先转换再投屏，并显示其自带字幕。",
     "Converting Audio": "转换音频",
     "Set Convert for DLNA to Video and audio to show these subtitles, or select an external text subtitle file.": "请将“DLNA 转换内容”设为“视频和音频”以显示这些字幕，或选择外部文本字幕文件。",
     "Remember Playback Position": "记住播放位置",

@@ -48,6 +48,7 @@
     "Temporary disk space: about %s": "Temporary disk space: about %s",
     "Temporary disk space: about %s (%s free)": "Temporary disk space: about %s (%s free)",
     "Not enough disk space to convert before casting: about %s needed, %s free. The file is converted while casting.": "Not enough disk space to convert before casting: about %s needed, %s free. The file is converted while casting.",
+    "This torrent is cast while it downloads. At 100%, it can be converted first and its own subtitles can be shown.": "This torrent is cast while it downloads. At 100%, it can be converted first and its own subtitles can be shown.",
     "Converting Audio": "Converting Audio",
     "Set Convert for DLNA to Video and audio to show these subtitles, or select an external text subtitle file.": "Set Convert for DLNA to Video and audio to show these subtitles, or select an external text subtitle file.",
     "Remember Playback Position": "Remember Playback Position",
