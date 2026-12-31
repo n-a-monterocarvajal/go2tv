@@ -85,6 +85,7 @@ type FyneScreen struct {
 	deviceSummary            *widget.Label
 	tempFiles                []string
 	extractedSubtitle        extractedSubtitle
+	convertedFile            convertedFile
 	SelectInternalSubs       *widget.Select
 	CurrentPos               binding.String
 	EndPos                   binding.String
@@ -111,7 +112,7 @@ type FyneScreen struct {
 	NextMediaCheck           *widget.Check
 	LoopSelectedCheck        *widget.Check
 	TranscodeCheckBox        *widget.Check
-	dlnaConversionPanel      fyne.CanvasObject
+	dlnaConversionPanel      *dlnaConversionPanel
 	mainScroll               *container.Scroll
 	ScreencastCheckBox       *widget.Check
 	Stop                     *widget.Button

@@ -86,6 +86,7 @@ func selectTorrentMedia(s *FyneScreen, path string) {
 	fyne.Do(func() {
 		s.selectArtwork("")
 		s.checkChromecastCompatibility()
+		s.refreshConversionSpace()
 		if s.NextMediaCheck != nil {
 			s.NextMediaCheck.SetChecked(false)
 		}

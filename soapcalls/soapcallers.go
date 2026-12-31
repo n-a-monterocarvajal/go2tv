@@ -54,8 +54,11 @@ type TVPayload struct {
 	SubtitleLook                utils.SubtitleLook
 	TorrentSource               mediasource.Source
 	// FFmpegAudioTrack mirrors utils.TranscodeOptions.AudioTrack.
-	FFmpegAudioTrack     int
-	Conversion           utils.Conversion
+	FFmpegAudioTrack int
+	Conversion       utils.Conversion
+	// ConvertedStreams is what is in the file served when MediaPath was
+	// converted before the cast; Transcode is off then.
+	ConvertedStreams     *utils.MediaStreams
 	EventURL             string
 	ControlURL           string
 	MediaURL             string

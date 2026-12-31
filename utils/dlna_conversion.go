@@ -1,9 +1,12 @@
 package utils
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -105,4 +108,64 @@ func parseKeyframe(output string) (float64, error) {
 		return 0, fmt.Errorf("no keyframe in %q", output)
 	}
 	return max(keyframe-values["start_time"], 0), nil
+}
+
+const convertedFilePattern = "go2tv-converted-*.mkv"
+
+// ConvertFile writes a copy of the media at path with its video untouched and
+// its audio converted to a temporary Matroska file, for the caller to remove.
+// Unlike a live stream, renderers can seek it. It leaves out the subtitles.
+// progress gets the seconds of media done so far.
+func ConvertFile(ctx context.Context, ffmpegPath, path string, audioTrack int, conversion Conversion, progress func(seconds float64)) (string, error) {
+	in, err := mediaInput(path)
+	if err != nil {
+		return "", fmt.Errorf("ConvertFile: %w", err)
+	}
+	removeStaleConversions()
+	out, err := os.CreateTemp("", convertedFilePattern)
+	if err != nil {
+		return "", fmt.Errorf("ConvertFile: %w", err)
+	}
+	_ = out.Close()
+	args := append([]string{ffmpegPath, "-y", "-nostats", "-progress", "pipe:1", "-i", in}, selectedStreamMaps(audioTrack)...)
+	args = append(append(args, "-sn", "-dn", "-vcodec", "copy"), conversion.audioArgs()...)
+	args = append(args, "-f", "matroska", out.Name())
+	if err := runFFmpegProcess(ctx, &exec.Cmd{}, nil, in, "", &progressWriter{report: progress}, args, nil); err != nil {
+		_ = os.Remove(out.Name())
+		return "", fmt.Errorf("ConvertFile: %w", err)
+	}
+	return out.Name(), nil
+}
+
+// removeStaleConversions deletes what a crash left behind: these files are as
+// large as a movie. Recent ones may belong to another running Go2TV.
+func removeStaleConversions() {
+	files, _ := filepath.Glob(filepath.Join(os.TempDir(), convertedFilePattern))
+	for _, file := range files {
+		if info, err := os.Stat(file); err == nil && time.Since(info.ModTime()) > 48*time.Hour {
+			_ = os.Remove(file)
+		}
+	}
+}
+
+// progressWriter reads the output of FFmpeg's -progress.
+type progressWriter struct {
+	line   []byte
+	report func(seconds float64)
+}
+
+func (w *progressWriter) Write(p []byte) (int, error) {
+	w.line = append(w.line, p...)
+	for {
+		line, rest, found := bytes.Cut(w.line, []byte("\n"))
+		if !found {
+			return len(p), nil
+		}
+		w.line = rest
+		if value, ok := bytes.CutPrefix(line, []byte("out_time_us=")); ok {
+			if us, err := strconv.ParseFloat(strings.TrimSpace(string(value)), 64); err == nil && us >= 0 {
+				w.report(us / 1e6)
+			}
+		}
+	}
 }

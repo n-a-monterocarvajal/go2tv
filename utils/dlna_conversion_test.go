@@ -1,12 +1,15 @@
 package utils
 
 import (
+	"context"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestConversionFor(t *testing.T) {
@@ -108,5 +111,52 @@ func TestDLNAConversionWithFFmpeg(t *testing.T) {
 				t.Fatalf("duration %v, want about %v", got.Duration, tc.duration)
 			}
 		})
+	}
+}
+
+func TestConvertFile(t *testing.T) {
+	ffmpeg, err := exec.LookPath("ffmpeg")
+	if err != nil {
+		t.Skip("ffmpeg required")
+	}
+	temp := t.TempDir()
+	t.Setenv("TMPDIR", temp)
+	t.Setenv("TMP", temp)
+	movie := filepath.Join(t.TempDir(), "film.mkv")
+	if out, err := exec.CommandContext(t.Context(), ffmpeg, "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=25:d=5",
+		"-f", "lavfi", "-i", "sine=d=5", "-c:v", "libx264", "-c:a", "flac", movie).CombinedOutput(); err != nil {
+		t.Skipf("cannot make the sample: %v: %s", err, out)
+	}
+	stale := filepath.Join(temp, "go2tv-converted-1.mkv")
+	if err := os.WriteFile(stale, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	old := time.Now().Add(-72 * time.Hour)
+	if err := os.Chtimes(stale, old, old); err != nil {
+		t.Fatal(err)
+	}
+
+	last := 0.0
+	file, err := ConvertFile(t.Context(), ffmpeg, movie, 0, Conversion{CopyVideo: true}, func(seconds float64) { last = seconds })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if last < 4 || last > 6 {
+		t.Fatalf("progress ended at %v s, want 5", last)
+	}
+	if _, err := os.Stat(stale); err == nil {
+		t.Fatal("stale conversion kept")
+	}
+	if err := os.Remove(file); err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := ConvertFile(ctx, ffmpeg, movie, 0, Conversion{CopyVideo: true}, func(float64) {}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled conversion: %v", err)
+	}
+	if left, _ := os.ReadDir(temp); len(left) > 0 {
+		t.Fatalf("canceled conversion left %v", left)
 	}
 }
