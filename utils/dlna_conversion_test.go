@@ -101,6 +101,9 @@ func TestDLNAConversionWithFFmpeg(t *testing.T) {
 				got.Audio[0].Codec != tc.audio || got.Audio[0].Channels != tc.channels {
 				t.Fatalf("got %v %+v %+v", got.FormatNames, got.Video, got.Audio)
 			}
+			if begin, err := formatTimeContext(t.Context(), ffmpeg, out.Name(), out.Name(), "start_time"); tc.opts.Conversion.CopyVideo && (err != nil || begin > 0.2) {
+				t.Fatalf("starts at %v s, %v; subtitles count from 0", begin, err)
+			}
 			if got.Duration < tc.duration-0.5 || got.Duration > tc.duration+0.5 {
 				t.Fatalf("duration %v, want about %v", got.Duration, tc.duration)
 			}

@@ -62,7 +62,9 @@ func copiedVideoArgs(in string, opts *TranscodeOptions) []string {
 	// Matroska could carry text subtitles too, but a 2022 Samsung drops a live
 	// one after six seconds.
 	args = append(append(args, selectedStreamMaps(opts.AudioTrack)...), "-sn", "-vcodec", "copy")
-	return append(append(args, opts.Conversion.audioArgs()...), "-f", "mpegts", "pipe:1")
+	// Without -max_delay 0 MPEG-TS starts at 1.4 s, and a renderer may time the
+	// subtitle file from there.
+	return append(append(args, opts.Conversion.audioArgs()...), "-max_delay", "0", "-f", "mpegts", "pipe:1")
 }
 
 // KeyframeBefore returns the position of the last video keyframe at or before
