@@ -376,6 +376,7 @@ func setCurrentMediaPathNoProbe(screen *FyneScreen, mediaPath string) error {
 
 	fyne.Do(func() {
 		screen.selectArtwork(absMediaFile)
+		screen.refreshConversionSpace()
 		if screen.SelectInternalSubs != nil {
 			screen.SelectInternalSubs.ClearSelected()
 		}
@@ -411,6 +412,7 @@ func replaceCurrentMediaSelection(screen *FyneScreen, text string) {
 	screen.embeddedSubtitle = nil
 	screen.subsfile = ""
 	screen.checkChromecastCompatibility()
+	screen.refreshConversionSpace()
 	if screen.mpris != nil {
 		screen.mpris.refresh()
 	}
@@ -1093,9 +1095,25 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 		if startupCtx.Err() != nil {
 			return
 		}
+		resumeSeek := ffmpegSeek
 		conversion, ffmpegSeek = screen.atKeyframe(startupCtx, conversion, mediaPath, ffmpegSeek)
 		if startupCtx.Err() != nil {
 			return
+		}
+		mediaURLPath := mediaPath
+		var convertedStreams *utils.MediaStreams
+		if !seekRestart && convertsWholeFile(conversion, mediaPath) {
+			file, streams := screen.convertWholeFile(startupCtx, mediaPath, audioTrack, conversion, mediaDuration)
+			if startupCtx.Err() != nil {
+				return
+			}
+			if file != "" {
+				// From here on it is the direct cast of another file.
+				directResumeSeek = resumeSeek
+				mediaFile, convertedStreams, mediaType = file, streams, "video/x-matroska"
+				mediaURLPath = strings.TrimSuffix(mediaPath, filepath.Ext(mediaPath)) + ".mkv"
+				transcodeEnabled, isSeek, ffmpegSeek, mediaDuration, conversion = false, true, 0, 0, utils.Conversion{}
+			}
 		}
 		screen.mediaDuration = mediaDuration
 		screen.ffmpegSeek.Store(int64(ffmpegSeek))
@@ -1131,7 +1149,7 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 				RenderingControlURL:         target.renderingControlURL,
 				ConnectionManagerURL:        target.connectionManagerURL,
 				PinnedIP:                    target.pinnedIP,
-				MediaURL:                    utils.ListenBaseURL(whereToListen) + "/" + utils.ConvertFilename(mediaPath),
+				MediaURL:                    utils.ListenBaseURL(whereToListen) + "/" + utils.ConvertFilename(mediaURLPath),
 				SubtitlesURL:                utils.ListenBaseURL(whereToListen) + "/" + utils.ConvertFilename(screen.subsfile),
 				CallbackURL:                 utils.ListenBaseURL(whereToListen) + "/" + callbackPath,
 				MediaType:                   mediaType,
@@ -1150,6 +1168,7 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 				TorrentSource:               torrentSubtitleSource(mediaPath, transcodeEnabled && !screen.CustomSubsCheck.Checked),
 				FFmpegAudioTrack:            audioTrack,
 				Conversion:                  conversion,
+				ConvertedStreams:            convertedStreams,
 				HideEmbeddedSubtitles:       screen.subtitlesOff,
 			}
 		}
@@ -3408,6 +3427,9 @@ func queueNext(screen *FyneScreen, clear bool) (*soapcalls.TVPayload, error) {
 	var conversion utils.Conversion
 	if screen.Transcode {
 		conversion = screen.dlnaConversion(ctx, fpath, mediaType)
+	}
+	if convertsWholeFile(conversion, fpath) {
+		return nil, errConvertsWholeFile // autoplay starts it once converted
 	}
 	burns := screen.Transcode && !conversion.CopyVideo
 	var embeddedSubtitle *utils.EmbeddedSubtitle

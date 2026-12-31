@@ -424,6 +424,14 @@ download is complete; a cast that began earlier shows them after the next seek. 
 starts at the keyframe before the chosen position. Video that MPEG-TS cannot carry (such
 as AV1 or VP9) is converted anyway.
 
+**Convert complete files before casting** (on by default with **Audio only**) writes the
+converted video to a temporary file first. That takes a few minutes and as much free disk
+space as the file, but the TV then treats it as any other file: it shows the duration, seeks
+with its own remote and keeps the subtitles in time. The file is kept until another one is
+converted or Go2TV closes. The panel estimates the disk space and shows the
+progress; **Stop** cancels it. Torrents still downloading, and files that cannot be
+converted this way or do not fit on the disk, are converted while casting.
+
 Some TVs cannot pause a converted video. **Pause** then stops the cast, and the next
 press continues from the same position.
 

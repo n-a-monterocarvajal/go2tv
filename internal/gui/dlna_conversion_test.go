@@ -23,8 +23,8 @@ import (
 func TestDLNAConversionPanel(t *testing.T) {
 	test.NewTempApp(t)
 	prefs := fyne.CurrentApp().Preferences()
-	panel := newDLNAConversionPanel().(*fyne.Container)
-	columns, note := panel.Objects[0].(*fyne.Container), panel.Objects[1]
+	panel := newDLNAConversionPanel()
+	columns, whole, note := panel.Objects[0].(*fyne.Container), panel.Objects[1].(*widget.Check), panel.Objects[len(panel.Objects)-1]
 	field := func(i int) *widget.Select {
 		return columns.Objects[i].(*fyne.Container).Objects[0].(*widget.Select)
 	}
@@ -41,7 +41,17 @@ func TestDLNAConversionPanel(t *testing.T) {
 	if note.Position().Y < columns.Size().Height {
 		t.Fatal("note shown over the choices")
 	}
+	if !whole.Visible() || !whole.Checked {
+		t.Fatal("complete files must be converted first unless turned off")
+	}
+	whole.SetChecked(false)
+	if prefs.BoolWithFallback(dlnaWholePref, true) {
+		t.Fatal("choice not stored")
+	}
 	convert.SetSelectedIndex(2)
+	if whole.Visible() {
+		t.Fatal("whole file offered without copying the video")
+	}
 	if prefs.String(dlnaConvertPref) != dlnaConvertVideo || note.Visible() || !audio.Disabled() {
 		t.Fatal("video only: no note, no audio format")
 	}
@@ -87,13 +97,15 @@ func TestExtractedSubtitleReused(t *testing.T) {
 	}
 }
 
-// Casts and seeks a DTS movie with only its audio converted.
-func TestDLNACastCopiesVideo(t *testing.T) {
+// newDTSCast is a screen ready to cast a DTS movie with text subtitles to a fake
+// TV, converting only its audio. awaitCast waits for the TV to get a URL.
+func newDTSCast(t *testing.T) (s *FyneScreen, device devType, awaitCast func()) {
+	t.Helper()
 	ffmpeg, err := exec.LookPath("ffmpeg")
 	if err != nil {
 		t.Skip("ffmpeg required")
 	}
-	s, _, _ := newSeekMediaTestScreen(t)
+	s, _, _ = newSeekMediaTestScreen(t)
 	s.ffmpegPath = ffmpeg
 	movie := filepath.Join(t.TempDir(), "film.mkv")
 	cmd := exec.CommandContext(t.Context(), ffmpeg, "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=25:d=20",
@@ -122,10 +134,10 @@ func TestDLNACastCopiesVideo(t *testing.T) {
 
 	renderer, actions := dlnaTestRenderer(t, "PLAYING")
 	t.Cleanup(func() { stopActionSync(s) })
-	device := devType{addr: renderer.URL, deviceType: devices.DeviceTypeDLNA}
+	device = devType{addr: renderer.URL, deviceType: devices.DeviceTypeDLNA}
 	s.selectedDevice, s.selectedDeviceType = device, device.deviceType
 	s.controlURL, s.eventURL, s.pinnedIP = renderer.URL, renderer.URL, "127.0.0.1"
-	awaitCast := func() {
+	return s, device, func() {
 		t.Helper()
 		deadline := time.After(10 * time.Second)
 		for {
@@ -139,6 +151,13 @@ func TestDLNACastCopiesVideo(t *testing.T) {
 			}
 		}
 	}
+}
+
+// Casts and seeks a DTS movie with only its audio converted.
+func TestDLNACastCopiesVideo(t *testing.T) {
+	s, device, awaitCast := newDTSCast(t)
+	prefs := fyne.CurrentApp().Preferences()
+	prefs.SetBool(dlnaWholePref, false)
 	check := func(seek int, cue string) {
 		t.Helper()
 		tv := s.tvdata
@@ -153,7 +172,7 @@ func TestDLNACastCopiesVideo(t *testing.T) {
 		if body, _ := io.ReadAll(res.Body); !strings.Contains(string(body), cue) {
 			t.Fatalf("subtitles %q, want a cue at %s", body, cue)
 		}
-		streams, err := utils.GetMediaStreamsContext(t.Context(), ffmpeg, tv.MediaURL)
+		streams, err := utils.GetMediaStreamsContext(t.Context(), s.ffmpegPath, tv.MediaURL)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -176,5 +195,93 @@ func TestDLNACastCopiesVideo(t *testing.T) {
 	check(8, "00:00:07,") // keyframes are at 0, 4, 8...
 	if s.subsfile != extracted {
 		t.Fatal("seeking extracted the subtitles again")
+	}
+}
+
+// By default the TV gets a finished file it can seek, and casting it again does
+// not convert it again.
+func TestDLNACastConvertsWholeFile(t *testing.T) {
+	s, _, awaitCast := newDTSCast(t)
+	original := s.mediafile
+	playAction(s)
+	awaitCast()
+	tv := s.tvdata
+	if tv.Transcode || !tv.Seekable || tv.MediaPath != original || tv.MediaType != "video/x-matroska" || !strings.HasSuffix(tv.MediaURL, "/film.mkv") {
+		t.Fatalf("not a direct cast of the original's conversion: %+v", tv)
+	}
+	if got := tv.ConvertedStreams.Audio[0]; got.Codec != "ac3" || got.Channels != 6 {
+		t.Fatalf("converted audio %+v", got)
+	}
+	if d := tv.ConvertedStreams.Duration; d < 19 || d > 21 {
+		t.Fatalf("duration %v, want 20", d)
+	}
+	get := func(url, byteRange string) (int, string) {
+		t.Helper()
+		req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, url, nil)
+		if byteRange != "" {
+			req.Header.Set("Range", byteRange)
+		}
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		body, _ := io.ReadAll(res.Body)
+		return res.StatusCode, string(body)
+	}
+	if status, body := get(tv.MediaURL, "bytes=100-199"); status != http.StatusPartialContent || len(body) != 100 {
+		t.Fatalf("range: status %d, %d bytes", status, len(body))
+	}
+	if _, body := get(tv.SubtitlesURL, ""); !strings.Contains(body, "00:00:15,000") {
+		t.Fatalf("subtitles %q", body)
+	}
+
+	file := s.convertedFile.file
+	info, err := os.Stat(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stopActionSync(s)
+	playAction(s)
+	awaitCast()
+	if again, err := os.Stat(file); s.convertedFile.file != file || err != nil || !again.ModTime().Equal(info.ModTime()) {
+		t.Fatal("converted again")
+	}
+}
+
+func TestConversionSpace(t *testing.T) {
+	test.NewTempApp(t)
+	fyne.CurrentApp().Preferences().SetString(dlnaConvertPref, dlnaConvertAudio)
+	movie := filepath.Join(t.TempDir(), "film.mkv")
+	if err := os.WriteFile(movie, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s := &FyneScreen{Transcode: true, videoFormats: []string{".mkv"}, dlnaConversionPanel: newDLNAConversionPanel()}
+	space := s.dlnaConversionPanel.space
+	if s.refreshConversionSpace(); space.Visible() {
+		t.Fatal("estimate shown without a file")
+	}
+	for size, enough := range map[int64]bool{2e9: true, 1 << 60: false} {
+		if err := os.Truncate(movie, size); err != nil {
+			t.Skip(err) // no sparse files that large
+		}
+		s.mediafile = movie
+		s.refreshConversionSpace()
+		if !space.Visible() || strings.HasPrefix(space.Text, "Not enough") == enough {
+			t.Fatalf("%d bytes: %q", size, space.Text)
+		}
+	}
+}
+
+// A conversion that fails must not keep the movie from being cast.
+func TestConvertWholeFileFails(t *testing.T) {
+	s, _, awaitCast := newDTSCast(t)
+	fyne.DoAndWait(func() { s.SelectInternalSubs.ClearSelected() })
+	t.Setenv("TMPDIR", filepath.Join(t.TempDir(), "missing"))
+	t.Setenv("TMP", filepath.Join(t.TempDir(), "missing"))
+	playAction(s)
+	awaitCast()
+	if !s.tvdata.Transcode || !s.tvdata.Conversion.CopyVideo {
+		t.Fatal("not cast while converting instead")
 	}
 }

@@ -440,7 +440,7 @@ func mainWindow(s *FyneScreen) fyne.CanvasObject {
 			widget.NewSeparator(),
 			container.NewVBox(commonHeader, commonOptions),
 			widget.NewSeparator(),
-			container.NewVBox(advancedHeader, advancedOptions, s.dlnaConversionPanel),
+			container.NewVBox(advancedHeader, advancedOptions, s.dlnaConversionPanel.Container),
 		),
 	))
 	playCard.headerAction = queueButton
