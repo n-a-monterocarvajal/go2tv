@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"go2tv.app/go2tv/v3/soapcalls"
+	"go2tv.app/go2tv/v3/utils"
 )
 
 const mediaStreamLogInterval = 30 * time.Second
@@ -97,4 +98,18 @@ func (w *mediaStreamWriter) Write(p []byte) (int, error) {
 		w.lastLog = time.Now()
 	}
 	return n, nil
+}
+
+// logVideoStreamEnd logs, when the returned func runs, how a video transcode
+// ended: it tells a receiver that hung up from an FFmpeg that stopped.
+func logVideoStreamEnd(r *http.Request, opts *utils.TranscodeOptions, w *videoHTTPWriter) func() {
+	started := time.Now()
+	return func() {
+		if opts == nil {
+			return
+		}
+		opts.Log().Debug("video stream ended", "Method", "DLNAMediaHTTP", "Action", "StreamEnd", "Path", r.URL.Path,
+			"Range", r.Header.Get("Range"), "Bytes", w.written, "Elapsed", time.Since(started).String(),
+			"ReceiverClosed", r.Context().Err() != nil || w.err != nil)
+	}
 }

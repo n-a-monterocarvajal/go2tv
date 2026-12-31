@@ -668,6 +668,10 @@ func traversalPlaybackTarget(screen *FyneScreen) playbackTarget {
 }
 
 func playAction(screen *FyneScreen) {
+	if held := screen.heldCast.Swap(nil); held != nil {
+		go screen.resumeHeldCast(held)
+		return
+	}
 	if screen.dlnaSeekRestart.Load() {
 		screen.endSeeks() // the user's cast replaces the one starting over
 	}
@@ -730,7 +734,14 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 			return
 		}
 		permitHandedOff = true
+		epoch := screen.seekEpoch.Load()
 		go func() {
+			refused := false
+			defer func() {
+				if refused && screen.seekEpoch.Load() == epoch {
+					screen.holdDLNACast(payload) // once the control is over
+				}
+			}()
 			defer finishMonitorControl()
 			defer finishControl()
 			defer releasePermit()
@@ -741,7 +752,13 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 			if currentState == "Paused" {
 				action = "Play"
 			}
-			check(screen, payload.SendtoTV(action))
+			err := payload.SendtoTV(action)
+			if errors.Is(err, soapcalls.ErrPauseRefused) {
+				refused = payload.PausableStream()
+				setPlayPauseView("Pause", screen)
+				return
+			}
+			check(screen, err)
 		}()
 		return
 	}
@@ -836,6 +853,7 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 		screen.dlnaSeekRestart.Store(false)
 	} else {
 		screen.endSeeks()
+		screen.heldCast.Store(nil)
 	}
 	setPlayPauseView("", screen)
 	if target.device.deviceType == devices.DeviceTypeChromecast {
@@ -1059,6 +1077,10 @@ func playActionOnTargetContext(screen *FyneScreen, target playbackTarget, parent
 			}
 			check(screen, err)
 			startAfreshPlayButton(screen)
+			return
+		}
+		prepareTorrentSubtitles(startupCtx, screen, mediaPath, conversion.CopyVideo)
+		if startupCtx.Err() != nil {
 			return
 		}
 		mediaDuration := 0.0
@@ -2983,6 +3005,7 @@ func previewmedia(screen *FyneScreen) {
 }
 
 func stopAction(screen *FyneScreen) {
+	screen.heldCast.Store(nil)
 	screen.endSeeks()
 	screen.cancelDLNAFollowup()
 	screen.cancelPendingTorrentPlayback()

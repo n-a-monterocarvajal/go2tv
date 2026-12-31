@@ -20,29 +20,56 @@ import (
 	"go2tv.app/go2tv/v3/utils"
 )
 
-func TestDLNAConversionSettings(t *testing.T) {
+func TestDLNAConversionPanel(t *testing.T) {
 	test.NewTempApp(t)
 	prefs := fyne.CurrentApp().Preferences()
-	box := newDLNAConversionSettings().(*fyne.Container)
+	panel := newDLNAConversionPanel().(*fyne.Container)
+	columns, note := panel.Objects[0].(*fyne.Container), panel.Objects[1]
 	field := func(i int) *widget.Select {
-		return box.Objects[i].(*fyne.Container).Objects[1].(*widget.Select)
+		return columns.Objects[i].(*fyne.Container).Objects[0].(*widget.Select)
 	}
-	convert, note, audio := field(0), box.Objects[1], field(2)
+	convert, audio := field(0), field(1)
 	if convert.SelectedIndex() != 0 || note.Visible() || audio.SelectedIndex() != 0 {
 		t.Fatal("defaults must keep converting video and audio to stereo")
 	}
-	box.Resize(fyne.NewSize(900, 300))
+	panel.Resize(fyne.NewSize(700, 200))
 	convert.SetSelectedIndex(1)
-	if note.Position().Y == 0 || audio.Position().Y != 0 {
-		t.Fatal("note shown over the first row")
-	}
 	audio.SetSelectedIndex(1)
 	if prefs.String(dlnaConvertPref) != dlnaConvertAudio || !prefs.Bool(dlnaSurroundPref) || !note.Visible() {
 		t.Fatal("audio only not stored, or its subtitle note hidden")
 	}
+	if note.Position().Y < columns.Size().Height {
+		t.Fatal("note shown over the choices")
+	}
 	convert.SetSelectedIndex(2)
 	if prefs.String(dlnaConvertPref) != dlnaConvertVideo || note.Visible() || !audio.Disabled() {
 		t.Fatal("video only: no note, no audio format")
+	}
+}
+
+func TestDLNAConversionPanelVisibility(t *testing.T) {
+	test.NewTempApp(t)
+	tt := []struct {
+		name                  string
+		device                string
+		transcode, screencast bool
+		want                  bool
+	}{
+		{"Transcode off", devices.DeviceTypeDLNA, false, false, false},
+		{"DLNA", devices.DeviceTypeDLNA, true, false, true},
+		{"no device yet", "", true, false, true},
+		{"Chromecast", devices.DeviceTypeChromecast, true, false, false},
+		{"AirPlay", devices.DeviceTypeAirPlay, true, false, false},
+		{"Cast Desktop", devices.DeviceTypeDLNA, true, true, false},
+	}
+	for _, tc := range tt {
+		t.Run(tc.name, func(t *testing.T) {
+			s := &FyneScreen{Transcode: tc.transcode, Screencast: tc.screencast, selectedDeviceType: tc.device, dlnaConversionPanel: newDLNAConversionPanel()}
+			s.refreshDLNAConversionPanel()
+			if got := s.dlnaConversionPanel.Visible(); got != tc.want {
+				t.Fatalf("visible %v, want %v", got, tc.want)
+			}
+		})
 	}
 }
 

@@ -35,6 +35,13 @@ func Lookup(path string) (Source, bool) {
 	return source.(Source), true
 }
 
+// Complete reports a progressive source whose bytes have all arrived.
+func Complete(path string) bool {
+	source, _ := Lookup(path)
+	c, ok := source.(interface{ Complete() bool })
+	return ok && c.Complete()
+}
+
 // Input returns a URL for progressive sources, preserving FFmpeg input seeks.
 func Input(path string) string {
 	if source, ok := Lookup(path); ok {

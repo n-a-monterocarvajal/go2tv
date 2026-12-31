@@ -50,12 +50,6 @@ func (c Conversion) audioArgs() []string {
 	}
 }
 
-// KeepsSubtitles reports a stream that carries the subtitles of a torrent.
-// They cannot be served as a file, which needs the whole download.
-func (t *TranscodeOptions) KeepsSubtitles() bool {
-	return t.Conversion.CopyVideo && t.TorrentSource != nil && t.SubsPath == ""
-}
-
 // copiedVideoArgs repackages the video and converts only the audio.
 func copiedVideoArgs(in string, opts *TranscodeOptions) []string {
 	args := []string{opts.FFmpegPath}
@@ -65,16 +59,12 @@ func copiedVideoArgs(in string, opts *TranscodeOptions) []string {
 		args = append(args, "-noaccurate_seek", "-ss", strconv.FormatFloat(opts.Conversion.Start+0.2, 'f', 3, 64))
 	}
 	args = append(args, "-i", in)
-	format := "mpegts"
-	if opts.KeepsSubtitles() {
-		// MPEG-TS has no text subtitles.
-		format = "matroska"
-		args = append(args, "-map", "0:V:0", "-map", audioStreamMap(opts.AudioTrack), "-map", "0:s?", "-c:s", "copy")
-	} else {
-		args = append(append(args, selectedStreamMaps(opts.AudioTrack)...), "-sn")
-	}
-	args = append(append(args, "-vcodec", "copy"), opts.Conversion.audioArgs()...)
-	return append(args, "-f", format, "pipe:1")
+	// Matroska could carry text subtitles too, but a 2022 Samsung drops a live
+	// one after six seconds.
+	args = append(append(args, selectedStreamMaps(opts.AudioTrack)...), "-sn", "-vcodec", "copy")
+	// Without -max_delay 0 MPEG-TS starts at 1.4 s, and a renderer may time the
+	// subtitle file from there.
+	return append(append(args, opts.Conversion.audioArgs()...), "-max_delay", "0", "-f", "mpegts", "pipe:1")
 }
 
 // KeyframeBefore returns the position of the last video keyframe at or before

@@ -95,6 +95,49 @@ func prepareDesktopSubtitles(screen *FyneScreen, mediaPath string, burn, automat
 	return nil
 }
 
+// prepareTorrentSubtitles extracts the first text track of a torrent for a cast
+// that copies the video. That reads the whole file, so it has to be here already.
+func prepareTorrentSubtitles(ctx context.Context, screen *FyneScreen, mediaPath string, extract bool) {
+	if !torrentMediaSelected(screen) {
+		return
+	}
+	custom, path := false, ""
+	fyne.DoAndWait(func() {
+		custom = screen.CustomSubsCheck.Checked
+		if !custom && slices.Contains(screen.tempFiles, screen.subsfile) {
+			screen.subsfile = "" // of an earlier cast
+		}
+	})
+	if custom || !extract || !mediasource.Complete(mediaPath) {
+		return
+	}
+	names, err := utils.GetSubsContext(ctx, screen.ffmpegPath, mediaPath)
+	if err != nil {
+		return // none, and they are optional
+	}
+	tracks := make([]int, len(names))
+	for i := range tracks {
+		tracks[i] = i
+	}
+	path = screen.extractedSubtitle.path(mediaPath, tracks)
+	reused := path != ""
+	if !reused {
+		fyne.DoAndWait(func() { screen.PlayPause.SetText(lang.L("Extracting Subtitles") + "   ") })
+		path, _, _ = prepareEmbeddedSubtitles(ctx, screen.ffmpegPath, mediaPath, tracks, false, true)
+		fyne.Do(func() { screen.PlayPause.SetText(lang.L("Play") + "   ") })
+	}
+	if path == "" {
+		return
+	}
+	fyne.DoAndWait(func() {
+		if !reused {
+			screen.tempFiles = append(screen.tempFiles, path)
+			screen.extractedSubtitle = extractedSubtitle{mediaPath, tracks, path}
+		}
+		screen.subsfile = path
+	})
+}
+
 // extractedSubtitle is the last extraction. Extracting reads the whole media,
 // and a transcoded cast starts over on every seek.
 type extractedSubtitle struct {

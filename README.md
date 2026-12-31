@@ -413,14 +413,19 @@ go2tv -server \
 ### DLNA conversion
 
 With **Transcode** on, the desktop app converts video and audio for DLNA devices.
-**Settings → Playback → Convert for DLNA** limits that to the audio, for TVs that
-play the video but not its DTS or TrueHD sound, or to the video. **Converted Audio
-(DLNA)** switches from stereo AAC to Dolby Digital, up to 5.1.
+**Convert for DLNA**, shown under **Transcode** while it is on, limits that to the
+audio, for TVs that play the video but not its DTS or TrueHD sound, or to the video.
+**Converted audio** switches from stereo AAC to Dolby Digital, up to 5.1. Both apply
+from the next cast on and are remembered.
 
 With **Audio only** the TV draws the subtitles: Go2TV sends text subtitles as an SRT
-file, or inside the video for MKV/WebM torrents, and cannot show image subtitles. Seeking
+file and cannot show image subtitles. Subtitles inside a torrent are sent once its
+download is complete; a cast that began earlier shows them after the next seek. Seeking
 starts at the keyframe before the chosen position. Video that MPEG-TS cannot carry (such
 as AV1 or VP9) is converted anyway.
+
+Some TVs cannot pause a converted video. **Pause** then stops the cast, and the next
+press continues from the same position.
 
 ### Subtitles
 

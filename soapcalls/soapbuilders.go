@@ -456,10 +456,11 @@ func buildDIDLLite(tvdata *TVPayload, mediaURL string, mediaMetadata metadata.Me
 }
 
 func buildDIDLLiteContext(ctx context.Context, tvdata *TVPayload, mediaURL string, mediaMetadata metadata.Media) ([]byte, error) {
-	wireMediaType := tvdata.WireMediaType()
+	wireMediaType := utils.DLNAResourceMediaType(tvdata.MediaType, tvdata.Transcode)
 	contentFeatures := utils.BuildDLNAContentFeatures(utils.DLNAContentFeaturesOptions{
 		ByteSeek:  tvdata.Seekable && !tvdata.Transcode,
 		Converted: tvdata.Transcode,
+		Pausable:  tvdata.PausableStream(),
 	})
 
 	class := "object.item.videoItem.movie"

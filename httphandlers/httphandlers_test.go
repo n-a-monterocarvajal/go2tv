@@ -174,7 +174,7 @@ func TestTranscodedDLNAHEADKeepsPlayableResourceContract(t *testing.T) {
 		t.Fatalf("accept ranges = %q", got)
 	}
 	features := result.Header["contentFeatures.dlna.org"] //nolint:staticcheck
-	if len(features) != 1 || features[0] != "DLNA.ORG_CI=1" {
+	if len(features) != 1 || features[0] != "DLNA.ORG_CI=1;DLNA.ORG_FLAGS=01700000000000000000000000000000" {
 		t.Fatalf("content features = %q", features)
 	}
 	if strings.Contains(features[0], "DLNA.ORG_OP=10") {
